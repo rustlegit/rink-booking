@@ -1,0 +1,238 @@
+RINK BOOKING SYSTEM — BOOKING EMAILS
+====================================
+
+(Last updated 10-10-2026)
+
+This describes the emails the system sends members about their bookings: which wait and which go at once, when a waiting email goes, how it reads, and where the timing is set. It is for whoever answers a member's question about an email, and for the IT person.
+
+
+WHAT IS IN THIS DOCUMENT
+------------------------
+
+- 1. The two kinds of email.
+
+- 2. When a waiting email goes.
+
+- 3. How the email reads.
+
+- 4. What each marking means.
+
+- 5. When no email is sent.
+
+- 6. Answering a member's question.
+
+- 7. Changing the timing.
+
+
+1. THE TWO KINDS OF EMAIL
+-------------------------
+
+Emails that wait. These are about anything a member does to a booking, of every type — competition, roll-up, ladder:
+
+- Making, changing, confirming or cancelling a booking.
+
+- Joining or leaving a roll-up or the ladder.
+
+- Handing a roll-up over, or removing a player from it.
+
+- Adding or removing an opponent.
+
+Each person named on the booking is told — the booker, the partners and the opponents. They are not emailed step by step. Each person gets one email covering everything that has changed for them.
+
+When the players or opponents on a competition booking change, everyone still named on it is told, not only the person added or removed. This holds whoever makes the change — the booker, a partner dropping out of a date, an opponent, or another member entering the opponents. The member who made the change is not emailed about their own change unless they are the booker or the person added or removed.
+
+When the booker changes a match's competition, everyone named on it is told the match under its new name.
+
+Emails that go at once:
+
+- Anything staff do to a member's booking — booking it for them, cancelling it, moving it, removing a player.
+
+- Account emails — activation codes and password resets.
+
+The two reminders to confirm a provisional competition booking are sent by the early-morning run (05:01 UTC), as before.
+
+
+2. WHEN A WAITING EMAIL GOES
+----------------------------
+
+- A person's email goes when nothing of theirs has changed for 15 minutes.
+
+- Each further change inside the 15 minutes starts the 15 minutes again. A member booking three provisional dates over ten minutes gets one email, 15 minutes after the third.
+
+- The longest anyone waits is 60 minutes, counted from the first change.
+
+- The email is sent by the pages members have open. The kiosk and every open booking page ask the server for fresh data every 30 seconds, and once a minute one of those requests sends the emails that are due.
+
+- With no page open anywhere, the early-morning run (05:01 UTC) sends whatever is waiting.
+
+
+3. HOW THE EMAIL READS
+----------------------
+
+The email lists the bookings that have changed, each as it stands at the moment the email is sent. It is not a list of all the person's bookings; the last line points to My Bookings for that.
+
+This is one member's email after a busy quarter of an hour. He booked a roll-up, joined the ladder, offered two dates for a pairs match, and was named as an opponent in another member's triples match.
+
+    Hello Arthur Pennywell,
+
+    Your Palmerston bookings as follows have been updated:
+
+    Roll-up:
+      Players:   Arthur Pennywell, Brenda Quillfeather, Cedric Thistlewood
+        13 Oct  9:30am Rink 2 - 1 hour only
+
+    Ladder:
+        12 Oct  4:00pm - 1 game, in hour 2
+
+    Competition: Club Mens Pairs - PROVISIONAL
+      Players:   Arthur Pennywell, Brenda Quillfeather
+      Opponents: Dora Marchbanks, Edwin Lockhaven
+        19 Oct  2:00pm Rink 1 (double session)
+        21 Oct  2:00pm Rink 1 (double session)
+
+    Competition: Club Mens Triples - CONFIRMED
+      Players:   Frank Oldcastle, Gordon Wetherby, Cedric Thistlewood
+      Opponents: Arthur Pennywell, Dora Marchbanks, Edwin Lockhaven
+        15 Oct  6:15pm Rink 1 (LATE FINISH)
+
+    For a full schedule of your bookings see "My Bookings" at booking.palmerston-bowls.club
+    or on the kiosk at the club.
+
+The layout of each booking:
+
+- A heading line with the type of booking. A competition heading names the competition.
+
+- The players, once. The booker is first. A competition has an Opponents line as well. The ladder has no players line.
+
+- One line for each date, with the time and the rink. The ladder has no rink.
+
+- All the dates offered for one competition match are in one entry. A date whose session has started is left out of a later booking's entry: a team that books the next round straight after a game is booking a different match.
+
+The subject line is "Booking update" followed by the booking, or by the number of bookings when there are several.
+
+
+4. WHAT EACH MARKING MEANS
+--------------------------
+
+On the heading line:
+
+- PROVISIONAL — the dates listed are on offer and the booker has yet to confirm one.
+
+- CONFIRMED — this is the date the match will be played. The other dates offered have been cancelled and are not listed.
+
+- CANCELLED — the booking has been cancelled. The dates listed are the ones that were cancelled.
+
+- YOU ARE NO LONGER ON THIS BOOKING — the roll-up or ladder session goes on without this person. Where a roll-up organiser removed them, the line beneath names the organiser and gives the reason the organiser typed.
+
+- YOU ARE NO LONGER NAMED ON THIS MATCH — the competition match goes on without this person. The players listed are the ones now named.
+
+Beneath the dates of a competition:
+
+- Changed by … — the member who last changed the players or opponents. Any signed-in member can enter the opponents for a match, so this can be a member who is not playing in it. The line is left off a new booking, and off the email to the member who made the change.
+
+On a date line:
+
+- (LATE FINISH) — the game plays on past the last session of the day.
+
+- (double session) — the game takes two sessions.
+
+- 1 hour only — on a roll-up, this person is down for one hour.
+
+- 1 game, in hour 1 / 1 game, in hour 2 — on the ladder, the one game this person asked for.
+
+- 1 game, second game if possible — on the ladder, this person asked for two games.
+
+- Marker: … — on a singles game, the marker the booker has named for that date.
+
+- MARKER STILL TO BE ARRANGED — on a confirmed singles game, in the booker's email only, when no marker is named for that date.
+
+- NOTE YOUR PLAYERS ARE DIFFERENT — the players on this date are not the ones set out above. This happens when a partner has dropped out of one of the dates offered. My Bookings shows who is on each date.
+
+- YOU ARE NO LONGER NAMED ON THIS DATE — this person has come off this date and is still named on the others.
+
+This is the email to everyone on a match after a member who is not playing in it entered a third opponent:
+
+    Competition: Club Mens Triples - PROVISIONAL
+      Players:   Arthur Pennywell, Brenda Quillfeather, Cedric Thistlewood
+      Opponents: Dora Marchbanks, Edwin Lockhaven, Frank Oldcastle
+        19 Oct  2:00pm Rink 1 (double session)
+      Changed by Harold Finchley
+
+This is the email to a partner who has dropped out of the first of three dates:
+
+    Competition: Club Mens Triples - PROVISIONAL
+      Players:   Arthur Pennywell, Brenda Quillfeather, Cedric Thistlewood
+      Opponents: Dora Marchbanks, Edwin Lockhaven, Frank Oldcastle
+        19 Oct  2:00pm Rink 1 (double session) - YOU ARE NO LONGER NAMED ON THIS DATE
+        20 Oct  2:00pm Rink 1 (double session)
+        21 Oct  2:00pm Rink 1 (double session)
+
+And the booker's email for the same change:
+
+    Competition: Club Mens Triples - PROVISIONAL
+      Players:   Arthur Pennywell, Brenda Quillfeather, Cedric Thistlewood
+      Opponents: Dora Marchbanks, Edwin Lockhaven, Frank Oldcastle
+        19 Oct  2:00pm Rink 1 (double session) - NOTE YOUR PLAYERS ARE DIFFERENT
+        20 Oct  2:00pm Rink 1 (double session)
+        21 Oct  2:00pm Rink 1 (double session)
+      Changed by Brenda Quillfeather
+
+
+5. WHEN NO EMAIL IS SENT
+------------------------
+
+- A booking made and cancelled again inside the 15 minutes. None of the people named on it is emailed.
+
+- A member joining a roll-up or the ladder and leaving again inside the 15 minutes. That member is not emailed.
+
+- A partner or opponent added and taken off again inside the 15 minutes. That person is not emailed.
+
+- A member with no email address on their record. They see their bookings at the kiosk.
+
+
+6. ANSWERING A MEMBER'S QUESTION
+--------------------------------
+
+"I booked and no email came."
+
+- The email follows about a quarter of an hour after the last change. Ask when they booked.
+
+- A booking cancelled again inside that time sends nothing.
+
+- My Bookings shows the booking straight away, on the website and on the kiosk.
+
+"The email does not show all my bookings."
+
+- It lists only the bookings that changed. My Bookings has them all.
+
+"The email shows one date and I offered three."
+
+- The heading says CONFIRMED. The booker confirmed that date and the other two were cancelled.
+
+"The email does not say what changed."
+
+- It shows each booking as it now stands. Compare the players and dates with the earlier email.
+
+"I got an email about a match and I changed nothing."
+
+- Somebody added or removed a player or an opponent. Everyone named on the match is sent it as it now stands. The "Changed by" line names who did it.
+
+"A steward cancelled my booking and the email came at once."
+
+- Staff actions are emailed at once. Only members' own changes wait.
+
+
+7. CHANGING THE TIMING
+----------------------
+
+This part is for the IT person.
+
+The two settings are in config/club_settings.toml, in the [booking] section:
+
+- booking_email_quiet_minutes = 15 — how long nothing must change before a person's email goes. Setting it to 0 turns waiting off, and every email goes at once, step by step, in the older wording.
+
+- booking_email_max_wait_minutes = 60 — the longest anyone waits.
+
+A change to either is a code-only deploy: push, pull on PythonAnywhere, Reload.
+
+The emails waiting to go are rows in the booking_notices table, one for each person and booking. A row is removed when its email is sent. The program is app/digest.py.

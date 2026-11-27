@@ -1,0 +1,299 @@
+RINK BOOKING SYSTEM — STEWARD'S GUIDE
+=====================================
+
+(Last updated 02-10-2026)
+
+
+WHAT IS IN THIS GUIDE
+---------------------
+
+- The daily steward's sheet. On the office computer. Printing it, and keeping it up to date through the day.
+
+- Kiosk steward privileges: Extra kiosk operations only available to stewards.
+
+- The office computer. Advanced operations - the Staff Panel.
+
+- The fallback kiosk on the club PC, for use if the kiosk on the steward's desk stops working.
+
+- When to call the admin, or IT (16).
+
+
+
+THE DAILY STEWARD'S SHEET
+=========================
+
+1. Printing it, and keeping it up to date through the day
+---------------------------------------------------------
+
+PRINTED IN THE MORNING. The first steward of the day will go to the office computer, click "Today's Sheet" on the desktop and print it.
+
+WITHIN 1 HOUR BEFORE EACH SESSION check the kiosk for any bookings made after midnight which will not be on the sheet. Write them on the sheet by hand. (There is a 1 hour cutoff which prevents any more bookings being made).
+
+There is a second shortcut on the office computer, "Latest 14 Daily Sheets", holding today and the next two weeks. That one is a fallback for if the website or the internet is down for a period.
+
+
+
+KIOSK STEWARD PRIVILEGES
+========================
+
+2. Turning on your steward privileges
+-------------------------------------
+
+  1. Tap "Steward access" in the middle of the grid header.
+
+  2. At the kiosk, pick your name from the list of stewards.
+
+  3. Enter your 6-digit steward PIN.
+
+  4. The button turns red — "Steward Privileges ON" — and the header changes colour.
+
+  5. Tap it again to switch off when you've finished.
+
+Privileges switch themselves off after 5 minutes with no steward action.
+
+
+3. Booking on behalf of a member
+--------------------------------
+
+  1. Turn Privileges ON. Tap the free slot needed.
+
+  2. "Book for member" — type any part of the name and pick them from the list.
+
+  3. Fill the booking in as the member would, and confirm.
+
+It becomes their booking: their name on the grid, they get a confirmation email if we have their email address.
+
+A roll-up's maximum goes below 6 only when the session has room for it, and the form offers only the maximum allowed. This cannot be overridden with steward privileges.
+
+To book for visitors with no member playing use "Book as Other" (4).
+
+You may need to book for a member if they have tried too many incorrect PIN attempts, which blocks them for 15 minutes.
+
+BOOKING FURTHER AHEAD THAN A MEMBER CAN. Members are limited to 7 days ahead for roll-ups and the ladder, and 42 days (six weeks) for competitions. Those days are counted ignoring closed days. The booking form names the last date.
+
+With privileges on you can book any date. Make sure there is a valid reason.
+
+
+4. Booking a rink as "Other"
+----------------------------
+
+This is where it is not a member's booking, for example visitors or a rescheduled league game.
+
+  1. Turn Privileges ON. Tap the free slot.
+
+  2. Under "Book as Other", type up to three lines which will show on the grid. (e.g. Visitors J Smith friends)
+
+  3. To list it on the Calendar page of the club website, tick "Show on the club calendar". The calendar shows the three lines as its Category, Competition and Visitors. If play starts at a different time from the session, type the time in the box below the tick, for example 1000 or 6:15pm.
+
+  4. Click "Book as Other".
+
+To change the wording or the calendar setting later: tap the booking → "Edit text" → "Save".
+
+
+5. Closing a rink
+-----------------
+
+  1. Privileges ON. Tap the free slot.
+
+  2. Click "Block rink as Closed".
+
+To re-open it, tap the Closed slot and click "Unblock". For more than the odd session, ask the admin to load it as a batch.
+
+OPENING A NORMALLY CLOSED SESSION
+
+(Normally closed session are sessions the club is normally shut for — e.g. Sunday afternoons, the Christmas fortnight - which the admin sets up.)
+
+If the club decides to use one — for example on a Sunday afternoon:
+
+  1. Privileges ON. Tap any free rink in that session.
+
+  2. Click "Open this session for booking", and confirm.
+
+That opens every rink in the session, on that date only, and members can then book it. To make it closed again, tap a free rink in it and click "Return to normally closed". Returning it is refused if anyone has booked it in the meantime — the bookings are listed so you can speak to those members first. If a whole run of dates needs changing, that's the admin's job (16).
+
+
+6. Moving a booking
+-------------------
+
+  1. Privileges ON. Tap the booking.
+
+  2. Choose "Move". Dotted lines show where it can go.
+
+  3. Tap the destination and "Move".
+
+Any members involved are emailed.
+
+A ladder, mixed drive or friendly match rink moves only to a free rink in the same session. No email is sent: the players keep their session.
+
+A booking of more than two sessions cannot be moved. The admin changes its rink in the batch workbook.
+
+Any of today's bookings can be moved, edited or cancelled even after play has started, and moved to another rink in the same session.
+
+SWAPPING TWO RINKS. Two bookings in the same session can change rinks with each other.
+
+  1. Privileges ON. Tap one of the bookings.
+
+  2. Choose "Swap rink". Dotted lines show what it can swap with.
+
+  3. Tap the other booking. A list shows every booking that will move. Click "Swap".
+
+Either booking can be tapped first.
+
+A double swaps with whatever is on the other rink in both its sessions: another double starting at the same time, single bookings, or a free rink. A single in the second session moves across with it. Starting from a double, a free rink can be tapped too.
+
+A swap is refused if it involves any other double, a booking of more than two sessions, or a closed rink. A double is swapped from its first session.
+
+Members involved are emailed, as for a move. Ladder, mixed drive and friendly match players are not.
+
+
+7. Putting a player in a roll-up or a ladder
+--------------------------------------------
+
+ROLL-UP. "Edit" is offered on roll-ups and competitions. Not on matches, leagues, drives or closed days — those are the admin's job (16).
+
+  1. Privileges ON. Tap the roll-up, then "Edit".
+
+  2. Type part of the name in "Search by name…" and click it. You can "Add a visitor" for a non-member.
+
+  3. "Save".
+
+LADDER. There is no "Edit" on a ladder — the names are the booking.
+
+  1. Privileges ON. Tap any rink of the ladder.
+
+  2. Below the names, type part of the name in "Add a member to this event" and click it.
+
+That member is in the ladder in their own right and can take themselves out again. No visitors — everyone in a ladder plays their own singles game. You do not need to be at the kiosk: this works on your own phone or tablet as well.
+
+Anyone you add is emailed. Taking someone off is done here too — see 9.
+
+
+8. Cancelling a booking
+-----------------------
+
+Tap it, choose "Cancel", confirm. The booker and any partners are emailed.
+
+Today's bookings can be cancelled even after play has started.
+
+Cancel one rink of a ladder and its players shift onto the remaining rinks. If there isn't room, take players off first (9) or cancel all its rinks together.
+
+To cancel several bookings at once you can use Slot management (12).
+
+
+9. Taking one player off a roll-up or ladder
+--------------------------------------------
+
+The booking carries on for everyone else, and the player is emailed.
+
+LADDER. Tap the card. There's a "Remove" button beside each name. Confirm.
+
+ROLL-UP. Tap the card, then "Edit". In the Players list, click the name — it changes to "Remove [name]? Yes / No". Click "Yes", then "Save". Nothing happens until you save.
+
+
+
+THE OFFICE COMPUTER
+===================
+
+10. Logging in
+--------------
+
+  1. Click "Palmerston Rink Booking" on the desktop. ⚠ Not "Rink Booking kiosk".
+
+  2. Log in as normal with your email address and password. Don't tick "Keep me logged in".
+
+  3. Turn your privileges on (2). Enter your Steward PIN.
+
+Log out when you are done.
+
+
+11. Opening the Staff panel
+---------------------------
+
+Click "Staff panel" in the grid header (in the Staff panel "Booking" takes you back to the grid).
+
+You can't get to the staff panel from the kiosk.
+
+
+12. Slot management
+-------------------
+
+You can see a list of bookings of various types.
+
+Privileges ON → "Staff panel" → "Slot management".
+
+The list shows all bookings between the dates shown. Change the dates and make selections then hit "Filter" to reduce the list.
+
+To print a list, tick them then hit "Print selected".
+
+"Cancel selected" asks for confirmation twice, because it can't be undone in one click. Everyone affected is emailed.
+
+A provisional competition booking stays on the grid until the member confirms it or it is cancelled. The member is sent two reminder emails to confirm. To cancel one, tick it and hit "Cancel selected".
+
+
+13. Late finishes
+-----------------
+
+A double session booked in the last session of the day (6:15pm) plays on past the normal finish. Its card on the grid shows an hourglass.
+
+
+14. The booking record — putting back a booking cancelled by mistake
+--------------------------------------------------------------------
+
+The booking record shows every booking made, changed, cancelled or reinstated, with who did it. Nobody can edit this record.
+
+Privileges ON → "Staff panel" → "Booking record".
+
+  1. To find the booking you want set "From" and "To" and then "Filter".
+
+  2. Click the red slot number — the booking's full details open. Red means cancelled (blue ones are still live and just take you to the grid).
+
+  3. "Reinstate on grid", then pick any free rink, session and date. It needn't be the original one (which may by now have been booked by someone else).
+
+Everyone affected is emailed. A competition booking comes back confirmed. When the member still has provisional dates for the same competition, it comes back provisional with them, with no confirmation deadline. When that group already holds the most dates allowed, the reinstate is refused: cancel one of its dates first. Ladders, mixed drives and friendly matches can't be reinstated — the admin has to re-make them instead.
+
+Ignore "Download CSV" - it saves the list as a spreadsheet which the admin might use.
+
+
+THE FALLBACK KIOSK
+==================
+
+15. Opening the kiosk on the office computer
+--------------------------------------------
+
+If the kiosk on the steward's desk stops working, members can still book for themselves on the office computer.
+
+  1. Click "Rink Booking kiosk" on the office desktop. ⚠ Not "Palmerston Rink Booking" beside it.
+
+  2. The member taps a free rink and books as they would at the kiosk: they type their membership card number, and their PIN if they have set one. Their name comes up to confirm.
+
+Your Steward privileges work here too.
+
+⚠ Opening the kiosk logs you out if you were logged in on the office computer, so if you were logged in finish there before opening the kiosk.
+
+Close the office computer kiosk when the desk kiosk is working again.
+
+
+16. WHEN TO CALL THE ADMIN (OR IT)
+==================================
+
+If a job is beyond what you've been shown, ask another steward, or leave a note.
+
+ADMIN — anything to do with the data:
+
+- A fixture missing, on the wrong day, or on the wrong rink.
+
+- A member can't log in, or their details are wrong.
+
+- A steward needs adding or removing, or a new PIN.
+
+Batch management, Member accounts, Steward management, Competition types and Closed session maps are greyed out in the panel for this reason — they're the admin's, and are covered in the Admin Guide.
+
+IT — faults rather than data:
+
+- The site is down, slow, or showing error pages.
+
+- Emails aren't arriving.
+
+- The kiosk won't work.
+
+Keep this guide by the desk. Tell the admin if anything here needs changing.

@@ -1,0 +1,66 @@
+# dev.toml — development overrides
+#
+# DO NOT COMMIT THIS FILE TO VERSION CONTROL.
+# It is gitignored and must never be present on the production server.
+# The application loads this file only if it exists — production never has it.
+#
+# USAGE:
+# Copy this template to config/dev.toml and uncomment/edit the values you need.
+# Keep named variants in a gitignored location outside the project
+# (e.g. ~/dev-configs/) and copy the appropriate
+# one to config/dev.toml when switching between development scenarios.
+# Example variants:
+#   dev.toml.fake-today-only
+#   dev.toml.local-db
+#   dev.toml.debug-reallocation
+#
+# Values here override settings.toml and secrets.toml where the same key appears.
+# Unrecognised keys are ignored — comment out anything you do not need.
+#
+# ISOLATION GUARANTEE:
+# A local run with database_url and email_provider set here is physically
+# incapable of touching the production database or sending real emails,
+# regardless of what secrets.toml contains. This file is the safety net,
+# not discipline.
+#
+# DEV BACKDOOR:
+# When this file is present, the following routes are registered:
+#
+#   /dev/                  — index page listing available backdoor logins
+#   /dev/login-as/admin    — instant login as the seeded admin account
+#   /dev/login-as/steward  — instant login as the seeded steward account
+#   /dev/login-as/member   — instant login as seeded member M001 (Alice)
+#
+# These routes do not exist in production (dev.toml is never present there).
+# The seeded accounts are created by running: python seed_dev.py
+#
+# NOT CONTROLLED HERE: cookie security.
+# If local logins bounce straight back to the login form, this file is not the fix.
+# A box serving plain http needs INSECURE_COOKIES = true in config/secrets.toml,
+# otherwise every login cookie is marked Secure and the browser never returns it.
+# That setting is deliberately separate from this file so that a plain-http instance
+# other people use can run without also exposing the backdoor above.
+
+[dev]
+
+# Fixed date for development and testing. Format: YYYY-MM-DD.
+# Leave blank or commented out to use the real date.
+# The reference development date for this project is 2026-02-15.
+# fake_today = "2026-02-15"
+
+# Override database location for local development.
+# Prevents any possibility of touching the production database.
+# database_url = "sqlite:////home/you/rink-booking/dev.db"
+
+# Force debug email regardless of secrets.toml setting.
+# Prints all outgoing email to the terminal — nothing is sent.
+# email_provider = "debug"
+
+# Logging level. Valid values: DEBUG, INFO, WARNING, ERROR.
+# log_level = "DEBUG"
+
+# Base URL of the application — used when constructing absolute links
+# (password reset emails, copy booking links, etc).
+# Locally this should be http://localhost:5000.
+# On PythonAnywhere it is https://booking.palmerston-bowls.club.
+# base_url = "http://localhost:5000"

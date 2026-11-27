@@ -1,0 +1,462 @@
+# system_settings.toml — technical and infrastructure parameters
+#
+# Controls how the software behaves: UI timeouts, poll intervals, data
+# retention, and backup configuration. These values are the same regardless
+# of which club uses the system and would not normally be changed by a
+# club administrator.
+#
+# Held in version control alongside the application code.
+# After editing, restart the application for changes to take effect.
+#
+# The application validates this file at startup and will refuse to start
+# if any value is missing, of the wrong type, or outside its permitted range.
+
+[staff]
+# How long (in minutes) a steward stays elevated after entering their PIN.
+# The timer resets on each privileged action, so a steward who keeps working
+# stays elevated. If no privileged action is taken for this long, the next
+# privileged action will require PIN re-entry.
+#
+# Raised from 2 to 5 during the July 2026 beta.
+staff_pin_grace_minutes = 5
+
+# Absolute ceiling (in minutes) on a steward elevation, measured from PIN entry.
+# The grace period above resets on each privileged action, but never past this
+# ceiling — so no elevation can outlive a shift on a busy shared kiosk where a
+# queue of members would otherwise keep refreshing it. A steward doing genuine
+# work simply re-enters their 6-digit PIN once when it lapses.
+staff_pin_max_elevation_minutes = 30
+
+# --- Steward PIN brute-force throttle -------------------------------------
+# The PIN is 6 digits and, on the kiosk path, is the ENTIRE credential — no
+# username is involved. Without a throttle all 10^6 combinations are guessable
+# in under an hour. Failed attempts are counted in the pin_attempt table.
+#
+# COOLDOWN, NOT LOCKOUT — deliberate. A permanent per-steward lock would itself
+# be a denial of service: anyone could lock out every steward before a busy
+# league night simply by entering wrong PINs. These windows expire on their own,
+# and a successful entry clears that steward's failures immediately.
+staff_pin_max_failures = 5
+staff_pin_cooldown_minutes = 15
+
+# Second gate, keyed on source IP, to stop one attacker walking through many
+# steward ids from a single machine. It has to sit BELOW what rotation buys:
+# nine stewards at five attempts each is forty-five guesses per window, and
+# capping that rotation is this setting's whole job.
+#
+# Sized against honest traffic, which is small. Only wrong PINs are counted, and
+# a correct entry deletes that steward's earlier failures, so a steward who
+# fumbles once and then gets in contributes nothing. Reaching fifteen means
+# several stewards failing repeatedly and giving up inside fifteen minutes.
+#
+# ⚠ Do NOT "exempt the club IP" here — an earlier note in this file suggested
+# exactly that, which would remove the gate rather than relax it. On the kiosk
+# path this PIN is the ENTIRE credential (no login, and the steward list is
+# published on the page), and the club IP is where that path lives.
+#
+# Note what this does and does not protect. Against random guessing it is ample:
+# fifteen per fifteen minutes against a million combinations is months of
+# uninterrupted attack. Against a sweep of the twenty most obvious PINs across
+# nine stewards — 180 guesses — it only sets the pace, three hours instead of
+# ninety minutes. What actually protects that is PIN quality, so keep obvious
+# PINs out (999999, used in training, is not in use by anyone — checked 11 Aug).
+staff_pin_max_failures_per_ip = 15
+
+# How long pin_attempt rows are kept before the daily task prunes them. They are
+# a security audit trail, not booking data; a couple of months is ample.
+# One setting also covers kiosk_pin_attempt and auth_code_attempt: same kind of
+# audit trail, and no reason for the three to diverge.
+pin_attempt_retention_days = 60
+
+[auth]
+# --- Activation/reset code brute-force throttle ----------------------------
+# Third sibling of the steward and kiosk PIN throttles above, same shape of
+# answer. The emailed activation/reset code is 6 digits and is the ENTIRE
+# credential for setting a member's password, so guesses are counted in the
+# auth_code_attempt table and throttled.
+#
+# COOLDOWN, NOT LOCKOUT, as with the PINs: the windows expire on their own and
+# a correct code clears that member's failures at once. The code itself also
+# expires after an hour, and requesting a new code does NOT clear the failure
+# count — otherwise guess/re-request would reset the meter forever.
+auth_code_max_failures = 5
+auth_code_cooldown_minutes = 15
+
+# Second gate, keyed on source IP, across all members — stops one machine
+# hammering the enter-code page.
+#
+# RAISED 30 -> 200 ON 24 AUG 2026, and the reason the old number was wrong is
+# the comment that used to sit here: "activation happens at home on the member's
+# own IP". Much of it does not. The kiosk help groups and the winter intake from
+# 14 Sept activate at the CLUB, where the whole membership shares one address,
+# its public IP — so a room of first-timers pools its failures into a single
+# counter. Fifteen members fumbling twice each reached the old limit exactly.
+#
+# WHAT TRIPPING IT COSTS, and this is why it must not be tight: the gate is
+# checked BEFORE the ticket, the session and the fallback details, so a member
+# holding a live, correct code is refused without it ever being looked at
+# (reproduced in the auth review, 23 Aug). One person's mistyping locks out the
+# room. Failures with no member identified are also written with member_id NULL
+# and are cleared by nothing — only a correct entry clears failures, and only
+# for the member it identifies — so a help group's rows sit there for the full
+# 15 minutes.
+#
+# WHY 200 COSTS NOTHING IN SECURITY. This gate was never the limit; the
+# per-member 5 above is. An attempt where no member is identified cannot succeed
+# at any volume, because verification needs a member. To spend 200 failures from
+# one address an attacker needs 40 valid email-and-membership-number pairs at 5
+# guesses each — 200 guesses against 6-digit codes that expire in an hour. What
+# is left for this gate is the narrow job the PIN throttles give it: capping
+# rotation ACROSS members, which the per-member counter cannot see, plus a
+# ceiling on absurd volume.
+#
+# COME BACK DOWN LATER IN THE SEASON. This number is sized for the activation
+# rush, not for the steady state. Once the winter intake has been through and
+# activations at the club are occasional again, a number nearer the old one is
+# the right shape; nothing but this line has to change.
+auth_code_max_failures_per_ip = 200
+
+# --- Resend cooldown -------------------------------------------------------
+# The two throttles above cover GUESSING. This one covers REQUESTING: without
+# it, /auth/activate and /auth/reset mint and send a fresh code on every post,
+# so anyone holding a member's email address and membership number could bomb
+# that member's inbox (and our Postmark allowance) at the speed of a script.
+#
+# If a live code was sent to this member less than this many minutes ago, the
+# request is accepted silently and NO second email goes out — the code already
+# in their inbox is still valid for its full hour, so nothing is lost.
+# It does not change the guessing arithmetic either way, because a re-request
+# never cleared the failure count.
+#
+# Raised from 2 to 15 on 19 Aug 2026. This setting turns out to have a second
+# job nobody designed it for, and it matters more than the bombing it was
+# written for. Only the NEWEST code is ever valid, so every request that is not
+# suppressed destroys the code in the member's previous email. The cooldown is
+# therefore the only thing keeping a member's inbox self-consistent: below it,
+# pressing the button again mints a DIFFERENT code and quietly invalidates the
+# one they are looking at; above it, pressing again sends nothing and every
+# email in front of them still works.
+#
+# At 2 minutes an anxious member manufactures their own failure. Three did:
+# one typed a code 68 seconds after a resend had killed it, one pulled six
+# codes in sixteen minutes on 15 Aug, and one accumulated eight emails and
+# seven consecutive failures on 19 Aug.
+#
+# The old reasoning here was "a member who deleted the email by mistake should
+# not be stuck waiting". That protects against a scenario we have never once
+# observed, and a weak one: deleted mail goes to a bin and can be searched for,
+# and the common way to lose one of these is junk-filtering or an accidental
+# archive, neither of which a fresh code fixes any faster. The cost is real and
+# was being paid daily.
+#
+# Do not raise it near AUTH_CODE_EXPIRY_HOURS (1 hour, app/models.py). The
+# suppression is invisible by design — it must be, or it would confirm that an
+# account exists — so a member who has genuinely lost the email presses the
+# button and sees nothing happen. Fifteen minutes covers the "did it arrive?"
+# impulse without making that silence a long one.
+auth_code_resend_cooldown_minutes = 15
+
+# --- Password login and admin unlock throttle ------------------------------
+# Fourth sibling: wrong passwords at /auth/login and wrong admin PINs at
+# /staff/unlock are counted in the login_attempt table. Cooldown, not lockout:
+# the window expires on its own, and a correct password clears that account's
+# failures.
+#   login_max_failures        — wrong passwords for one email typed (a member's,
+#                               the admin's, or nobody's) from one address within
+#                               the window, then the cooldown for that pair only.
+#   login_max_failures_per_ip — across all emails from one address. High,
+#                               because members at the club share one address
+#                               (see auth_code_max_failures_per_ip above).
+#   admin_unlock_max_failures — wrong admin PINs within the window: the admin is
+#                               logged out, and the unlock refused until the
+#                               window passes or the password is entered again.
+login_max_failures = 5
+login_max_failures_per_ip = 200
+login_cooldown_minutes = 15
+admin_unlock_max_failures = 5
+
+# --- Posts from another site ------------------------------------------------
+# A request that changes something (POST, PUT, PATCH, DELETE) whose Origin, or
+# failing that Referer, names a host other than this site's. The session cookie
+# is SameSite=Lax, which does not cover other hosts under the club's own domain.
+#   "log"    — let it through and write "FOREIGN-ORIGIN" to the app log (logs/).
+#   "refuse" — answer 403.
+# Any other value stops the app at startup.
+# A request with neither header is let through: some clients send none.
+# Started on "log" (Nov 2026) to see whether any genuine use trips it before
+# refusing.
+foreign_origin_posts = "log"
+
+[kiosk]
+# Seconds of inactivity before an incomplete kiosk booking is abandoned.
+# A countdown warning is displayed before the timeout triggers.
+# On timeout, the incomplete booking is discarded, member identity is cleared,
+# and the kiosk returns to anonymous browse mode.
+#
+# Raised from 60 to 120 during the July 2026 beta.
+kiosk_inactivity_seconds = 120
+
+# Seconds of inactivity before an anonymous (browse-mode) kiosk returns the
+# grid to today's date, when someone has left it showing a different day.
+# A banner counts down the final 10 seconds so anyone still reading the screen
+# can touch it to keep the displayed date. This is also what brings the screen
+# back after midnight, when the displayed "today" becomes yesterday.
+# Only applies when no member is identified — the identified session has its
+# own timeout above, and this clock starts when that one ends.
+# 0 disables the return entirely; otherwise minimum 30.
+kiosk_browse_reset_seconds = 120
+
+# --- Member kiosk PIN brute-force throttle ---------------------------------
+# Same class of exposure as the steward PIN above, and the same shape of answer.
+# The member PIN is also 6 digits, and once a card number is known (they are
+# printed on the membership card) the PIN is the whole credential. Failures are
+# counted in the kiosk_pin_attempt table.
+#
+# COOLDOWN, NOT LOCKOUT: these windows expire on their own and a correct PIN
+# clears that member's failures at once, so nobody can be locked out of the
+# kiosk before a session by someone else guessing at their card number.
+kiosk_pin_max_failures = 5
+kiosk_pin_cooldown_minutes = 15
+
+# Second gate, keyed on source IP: WRONG PINS ONLY, across all members. It bounds
+# rotation -- somebody stopped by one member's five-attempt limit simply moving
+# on to the next member, which the per-member counter cannot see.
+#
+# A card number that matched nobody is NOT counted here. It never reached the PIN
+# check, because there was no member to check a PIN against; it is a card probe
+# and the setting below bounds those. The two were counted together until 11 Aug
+# and it made both numbers hard to reason about.
+#
+# Honest traffic cannot approach this. Each member is capped at five, and a
+# correct PIN deletes that member's failures, so reaching twenty-five would take
+# five different members each exhausting themselves inside the window.
+kiosk_pin_max_failures_per_ip = 25
+
+# Third gate, and a different question from the two above. Those count wrong
+# credentials. This counts how many CARD NUMBERS an address has tried, hit or
+# miss, because both outcomes are informative to somebody walking a range: a miss
+# says the number is unused, a hit returns the member's name. They are two stages
+# of one attack -- find the valid numbers, then harvest the names -- so they
+# share one budget.
+#
+# Card numbers are printed on the membership card and are not secret. This does
+# not close the path and is not meant to: everything reaching /kiosk is inside
+# the club's own address, so the walker is somebody at the panel or on the club
+# network. It makes harvesting slow and noisy instead of instant and free, and it
+# puts a line in the log.
+#
+# Sized on one panel used by one person at a time. Ten members inside the window
+# would be a busy changeover with a queue, and with mistyping that is about twenty
+# card numbers submitted; sixty is three times that and out of honest reach, while
+# pacing a 692-member sweep at roughly three hours.
+kiosk_card_probe_max_per_ip = 60
+
+# IP address or CIDR range allowed to access the /kiosk URL.
+# Requests from any other address receive a 404.
+#
+# Three typical states:
+#   "0.0.0.0/0"         — any IP (local development)
+#   "192.168.0.0/16"    — local network only (PythonAnywhere before kiosk installed;
+#                          effectively blocks all internet traffic)
+#   "203.0.113.89"      — club's broadband public IP (go-live; blocks all non-premises traffic.
+#                          NAT means the kiosk's LAN IP is not visible to PythonAnywhere —
+#                          the public IP is the tightest restriction achievable with external hosting)
+kiosk_allowed_ip = "0.0.0.0/0"
+
+[display]
+# Number of recent partners shown in the partner entry list at booking time.
+# Monitor after launch and adjust if the list is too long for available screen space.
+recent_partners_list_size = 10  # TO BE CONFIRMED DURING UI DEVELOPMENT
+
+# How often (in seconds) the client polls the server for session data changes.
+# Lower values give more responsive updates but increase server load.
+availability_poll_seconds = 30
+
+# When a member physically drags the date strip, how long (ms) the finger must pause
+# over a date mid-drag before a speculative data fetch fires for that date. Prevents
+# unnecessary server requests as the finger passes quickly through intermediate dates.
+# On finger lift the fetch fires immediately regardless of this value.
+date_swipe_debounce_ms = 300
+
+# Duration in milliseconds of the slide animation when navigating between sessions
+# (Prev/Next buttons or swipe gesture). Should feel quick and responsive.
+session_advance_ms = 200
+
+# Duration in milliseconds of the slide animation when a member taps a card in the
+# right session column to advance before the booking panel opens. Intentionally
+# slower than session_advance_ms so the motion reads as a deliberate action.
+# Applies to touch devices only — mouse clicks on desktop register immediately.
+card_advance_ms = 800
+
+# Minimum duration in milliseconds a finger must be held on a rink card before the
+# tap registers. Filters out accidental contact during a swipe gesture. Applies to
+# touch devices only — mouse clicks on desktop register immediately.
+# Confirm the value during real-device testing with members, as finger dexterity
+# varies across the membership.
+card_tap_hold_ms = 300
+
+# Duration in milliseconds of the press-state fill animation on a rink card.
+# Decoupled from card_tap_hold_ms so the visual feedback speed can be tuned
+# independently from the trigger threshold. Set longer than card_tap_hold_ms
+# to keep the animation running when the action fires; set shorter for a
+# "ready and waiting" pause before the action fires.
+card_tap_fill_ms = 600
+
+# Duration in milliseconds the booking confirmation message is shown in the panel
+# before the panel closes automatically after a successful booking action.
+booking_confirm_close_ms = 2000
+
+[session]
+# How long without keyboard/mouse activity before the "Still there?" overlay
+# appears for a logged-in member. Must be less than member_session_timeout_minutes.
+member_inactivity_minutes = 17
+
+# How long since the member's last real action before the session expires.
+# The grid poll does NOT count as activity. Applied server-side via last_activity
+# tracking (not Flask's session lifetime).
+#
+# Set to 20 (from 5) because members leave the app mid-booking to phone an
+# opponent or partner and agree a date. That backgrounds the browser, so the
+# "Still there?" overlay cannot rescue them — nobody is looking at the screen —
+# and they return to a dead session and a lost booking form. Only the timeout
+# itself protects that. It is the member's own device, so the risk it defends
+# against is small.
+member_session_timeout_minutes = 20
+
+# How long an admin session may be idle before auto-lock (minutes).
+# Enforced client-side by a JavaScript inactivity timer on all pages. Scrolling
+# and mouse-wheel movement count as activity, so reading a long review does not
+# lock the panel mid-read.
+#
+# Tightened from 30 to 20 during the July 2026 beta.
+admin_inactivity_minutes = 20
+
+[diagnostics]
+# A request whose view takes at least this many seconds is written to the app log
+# as a SLOW line, with the view's own duration and the wall-clock time it started.
+# Compare that duration against response-time in PythonAnywhere's access log: the
+# access log measures the whole round trip including queueing and transfer, this
+# measures only our code, and the gap between them is where the time actually went.
+#
+# Keep it high enough that ordinary traffic never writes a line — logs/ sits on the
+# same network filesystem as the database, so per-request logging would add the
+# very I/O being investigated. Normal responses are 12–60 ms.
+slow_request_log_seconds = 2.0
+
+# How many days of application log files (logs/app-YYYY-MM-DD.log) are kept
+# before the daily task deletes them. They are a diagnostic trail, not records:
+# a month covers "what happened when that member could not activate last week"
+# with room to spare, and the files are a few KB a day.
+log_retention_days = 30
+
+[data]
+# How long a pending upload — a member sync or batch CSV parsed and waiting for
+# admin to confirm or cancel it — is kept before the daily task discards it.
+#
+# There is one pending row per upload type, so an abandoned review blocks the
+# next upload until it is cleared. That used to be handled by /staff/lock
+# deleting every pending row, which could not tell an abandoned review from one
+# being read: on 20 Aug 2026 the twenty-minute admin lock fired and destroyed a
+# member-sync review, silently and with no record. Age tells the two apart.
+# Hours rather than days because a review is a single sitting's work — nobody
+# comes back to one tomorrow — while a day is long enough that no genuine
+# reading session is ever at risk.
+pending_upload_retention_hours = 24
+
+# How many days a member-deactivation record is kept before the daily task
+# deletes it. This is the downloadable account of every booking cancelled by a
+# membership sync, and the only thing from which those bookings can be recreated.
+#
+# It used to be deleted the instant it was served, so a browser that fetched it
+# and then declined to keep it destroyed the only copy -- which is exactly what
+# Chrome did on the practice laptop on 21 Aug 2026. Deleting on a timer instead
+# means a failed download costs a second click.
+#
+# Days rather than hours: the admin may be interrupted, logged out, or come back
+# to it the following day. 7 matches trash_retention_days, and for the same
+# reason -- the file holds members' names and bookings, so it is a retention
+# limit and not just a tidy-up.
+deactivation_report_retention_days = 7
+
+# How many days a past slot is kept before the daily task deletes it, with its
+# partner and opponent rows. Emptied batches and slot groups go at the same time.
+#
+# 0 MEANS NEVER DELETE, and that is deliberate as the shipped value: this is the
+# only scheduled job that destroys members' data, and it should run because the
+# club chose a period, not because nobody changed one.
+#
+# The number decides how far back "Copy from existing booking" can reach,
+# because that list has no date floor of its own. It does NOT affect
+# booking_audit, which is permanent, and it does not scrub member records —
+# that belongs to deactivation.
+#
+# 400 rather than 365 (decided 14 Aug 2026): a year plus a month, so a member
+# can still reach last season's booking at roughly the same stage of the season
+# even though competition calendars shift from one year to the next.
+slot_retention_days = 400
+
+[backup]
+# How many days ahead the daily PDF steward sheet snapshot covers (n1).
+# Snapshots beyond this point are unlikely to contain many slots.
+pdf_snapshot_days_ahead = 14
+
+# How many days PDF snapshots are retained on Backblaze B2 (n2).
+# B2 lifecycle rules delete files older than this automatically.
+pdf_snapshot_retention_days = 14
+
+# How many days database backup files are retained on Backblaze B2.
+# B2 lifecycle rules delete files older than this automatically.
+db_backup_retention_days = 30
+
+# How many days the nightly code archive is retained on Backblaze B2, under
+# code-archives/. B2 lifecycle rules delete files older than this automatically.
+#
+# Each night's archive is a git bundle of the whole repository, uploaded beside
+# that night's database backup and sharing its exact timestamp — so the code that
+# goes with any backup you still hold is the archive of the same name. Keep this
+# EQUAL TO db_backup_retention_days: a database backup you can restore but whose
+# matching code has aged out is only half a recovery.
+code_archive_retention_days = 30
+
+# Before every member sync and batch upload, the database is copied to
+# db/pre-change/ so a bad load can be undone in seconds without fetching a
+# backup from B2. These are the local, immediate undo; B2 is the off-site
+# safety net. If the copy cannot be made, the upload is refused.
+#
+# Snapshots are pruned by BOTH rules below, whichever bites first.
+#
+# Age. Applies to EVERY snapshot, whatever its kind. These files hold every
+# member's personal data, so this is a retention limit and not just a tidy-up.
+# 30 matches db_backup_retention_days, so in normal use the local undo window is
+# as long as the off-site one.
+pre_change_snapshot_retention_days = 30
+
+# Count, applied PER KIND of upload — per `rink-before-{label}-`. One file is
+# written per upload, nothing here is taken on a schedule, and the kinds run at
+# very different rates.
+#
+# The demanding one is leagues. There are ~20 leagues in the winter season and
+# each is uploaded separately, so a normal season start writes ~20 league
+# snapshots in a few days before a single one has been re-done. Mixed drives,
+# matches and the rest run to a handful each; membership is uploaded regularly
+# but not in bursts; `closed` may become the most frequent of all once games and
+# events are added on days the club would otherwise be shut.
+#
+# A single shared cap let the frequent kinds evict the rare ones — so the undo
+# depth for a league upload was really decided by how often the membership was
+# synced, which is exactly backwards. Per label, each kind keeps its own depth.
+#
+# 50 is the season's ~20 leagues doubled, plus margin for re-doing several. The
+# ~7 labels (member-upload plus one per batch booking type) cannot proliferate,
+# and the arithmetic ceiling is not a real target: it needs 50 uploads of EVERY
+# kind inside the 30 days above, which will not happen. Real use is well under
+# 100 files, a few hundred MB, against PythonAnywhere's 5 GB.
+pre_change_snapshot_max_files_per_label = 50
+
+# During a recovery, a backup fetched from Backblaze is the club's entire
+# membership in plain form and must not linger on the server. The runbook has
+# the operator MOVE such files to db/trash/ rather than delete them — a recovery
+# document is no place for `rm -rf` — and the daily task deletes anything there
+# older than this. Short, because the only reason to keep one is if the restore
+# it came from is still in doubt.
+trash_retention_days = 7

@@ -1,0 +1,18 @@
+{# Fills the email box with the address typed on the log-in form, for a member
+   who filled it in there before following the activate, reset or code link. login.html
+   puts the value in sessionStorage and this reads it back; it never travels in
+   the URL, so it stays out of the server access log and the browser history.
+   Without JavaScript, or with site data blocked, the form behaves as before. #}
+<script>
+(function () {
+  var email = document.getElementById('email');
+  if (!email || email.value) return;
+  var carried = '';
+  try { carried = sessionStorage.getItem('rb_login_email') || ''; } catch (e) { return; }
+  if (!carried) return;
+  email.value = carried;
+  // The address is now filled in, so start the member on the field that is not.
+  var next = document.getElementById('membership_number');
+  if (next) next.focus();
+}());
+</script>

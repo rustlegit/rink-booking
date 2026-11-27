@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dev backdoor — {{ club_short_name }} Rink Booking</title>
+  <style>
+    body { font-family: sans-serif; max-width: 480px; margin: 60px auto; padding: 0 1rem; }
+    .flash-warning { background: #fff3cd; border: 1px solid #ffeeba; padding: .75rem; margin-bottom: 1rem; border-radius: 4px; }
+    .flash-danger  { background: #f8d7da; border: 1px solid #f5c6cb; padding: .75rem; margin-bottom: 1rem; border-radius: 4px; }
+    ul { padding-left: 1.2rem; }
+    li { margin: .5rem 0; }
+    .note { color: #856404; background: #fff3cd; border: 1px solid #ffeeba; padding: .5rem .75rem; border-radius: 4px; margin-bottom: 1rem; font-size: .9rem; }
+    .section-label { font-weight: bold; margin: 1rem 0 .25rem; }
+    .pid { color: #666; font-size: .85rem; margin-left: .4rem; }
+  </style>
+</head>
+<body>
+  <h2>Dev backdoor</h2>
+
+  <div class="note">
+    This page exists only in development (when <code>config/dev.toml</code> is present).
+    It is never reachable in production.
+  </div>
+
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash-{{ category }}">{{ message }}</div>
+  {% endfor %}
+
+  <div class="section-label">Staff</div>
+  <ul>
+    <li><a href="{{ url_for('dev.login_as_admin') }}">Log in as admin</a></li>
+    <li><a href="{{ url_for('dev.login_as_steward') }}">Log in as steward</a></li>
+  </ul>
+
+  <div class="section-label">Members</div>
+  <ul>
+    {% for m in members %}
+      <li>
+        <a href="{{ url_for('dev.login_as_member', person_id=m.person_id) }}">{{ m.name }}</a>
+        <span class="pid">{{ m.person_id }}</span>
+      </li>
+    {% else %}
+      <li><em>No active members found. Have you run seed_dev.py?</em></li>
+    {% endfor %}
+  </ul>
+
+  <p><a href="{{ url_for('main.index') }}">Go to grid</a> &nbsp;|&nbsp; <a href="{{ url_for('auth.logout') }}">Log out</a></p>
+</body>
+</html>

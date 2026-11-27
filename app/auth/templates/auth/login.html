@@ -1,0 +1,80 @@
+{% extends "auth/base.html" %}
+
+{% block title %}Log in — {{ club_short_name }} Rink Booking{% endblock %}
+{% block heading %}Member Log in{% endblock %}
+
+{% block content %}
+<form method="post" id="login-form">
+  <label for="email">Email address</label>
+  <input type="email" id="email" name="email" required autofocus>
+
+  <div id="membership-number-field" style="display:none">
+    <label for="membership_number">Membership number</label>
+    <p class="hint">Your email is registered to more than one account. Please enter your membership number to continue.</p>
+    <input type="text" id="membership_number" name="membership_number" inputmode="numeric" autocomplete="off">
+  </div>
+
+  <label for="password">Password</label>
+  <input type="password" id="password" name="password" required autocomplete="current-password">
+
+  <label style="font-weight:normal; margin-top:.4rem;">
+    <input type="checkbox" id="show-password"> Show password
+  </label>
+
+  <label style="font-weight:normal; margin-top:.4rem;">
+    <input type="checkbox" name="remember_me"> Keep me logged in
+  </label>
+
+  <button type="submit">Log in</button>
+</form>
+
+<div class="links">
+  <a class="carry-email" href="{{ url_for('auth.reset_request') }}">Forgotten your password?</a>
+  <a class="carry-email" href="{{ url_for('auth.activate_request') }}">First time? Activate your account</a>
+  <a class="carry-email" href="{{ url_for('auth.enter_code') }}">Have a code? Enter it here</a>
+</div>
+
+<script>
+(function () {
+  var emailInput = document.getElementById('email');
+  var membershipField = document.getElementById('membership-number-field');
+  var membershipInput = document.getElementById('membership_number');
+
+  var showPassword = document.getElementById('show-password');
+  var passwordInput = document.getElementById('password');
+  showPassword.addEventListener('change', function () {
+    passwordInput.type = this.checked ? 'text' : 'password';
+  });
+
+  // The pages behind these links ask for the email address again — the code page
+  // only when this browser holds no code request. Carry across whatever is in
+  // the box as the link is followed, so it is not typed twice.
+  // sessionStorage rather than a query string on the link: the address then stays
+  // out of the access log, the browser history and any Referer header.
+  var carryLinks = document.querySelectorAll('a.carry-email');
+  for (var i = 0; i < carryLinks.length; i++) {
+    carryLinks[i].addEventListener('click', function () {
+      try { sessionStorage.setItem('rb_login_email', emailInput.value.trim()); } catch (e) {}
+    });
+  }
+
+  emailInput.addEventListener('blur', function () {
+    var email = this.value.trim();
+    if (!email) return;
+    fetch('/auth/check-email?email=' + encodeURIComponent(email))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (data.needs_disambiguation) {
+          membershipField.style.display = '';
+          membershipInput.required = true;
+        } else {
+          membershipField.style.display = 'none';
+          membershipInput.required = false;
+          membershipInput.value = '';
+        }
+      })
+      .catch(function () {});
+  });
+}());
+</script>
+{% endblock %}

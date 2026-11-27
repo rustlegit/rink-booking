@@ -1,0 +1,58 @@
+{% extends "auth/base.html" %}
+
+{% block title %}Enter your code — {{ club_short_name }} Rink Booking{% endblock %}
+{% block heading %}Enter your code{% endblock %}
+
+{% block content %}
+<p>If the details you entered match a registered account, a 6-digit code has been
+   emailed to you. Enter it below.</p>
+
+<p>If it hasn't arrived within a couple of minutes, check your spam or junk folder.
+   If you requested more than one code, only the newest one works. Asking again
+   straight away won't send another email — the code you have already been sent
+   stays valid for an hour, so use that one.</p>
+
+<form method="post">
+  {# Signed statement of which member this browser asked a code for. It is what
+     keeps this page usable for the code's full hour: the session cookie dies at
+     twenty minutes, and without this the member is asked to identify themselves
+     again just because they took a while to find the email. It authorises
+     nothing on its own — the code is still the credential. #}
+  {% if ticket %}<input type="hidden" name="ticket" value="{{ ticket }}">{% endif %}
+  {% if need_identity %}
+    {# No pending request in this browser: either the code was asked for on a
+       different device or in a different browser, or this browser did not keep
+       the session — which includes a member arriving from the log-in page's
+       "Have a code?" link after the session has gone. Ask for the same two
+       details the request form asks for, rather than rejecting a perfectly
+       good code. #}
+    <p>This browser has no note of the code you asked for — it was requested on
+       another device, in a different browser, or a while ago — so please
+       confirm who you are as well.</p>
+
+    <label for="email">Email address</label>
+    <input type="email" id="email" name="email" value="{{ email or '' }}" required autofocus>
+
+    <label for="membership_number">Membership number</label>
+    <input type="text" id="membership_number" name="membership_number"
+           value="{{ membership_number or '' }}" inputmode="numeric" required autocomplete="off">
+  {% endif %}
+
+  <label for="code">6-digit code</label>
+  <input type="text" id="code" name="code" inputmode="numeric" pattern="[0-9]{6}"
+         maxlength="6" required {% if not need_identity %}autofocus{% endif %}
+         autocomplete="one-time-code">
+
+  <button type="submit">Continue</button>
+</form>
+
+<div class="links">
+  {% if flow == "reset" %}
+    <a href="{{ url_for('auth.reset_request') }}">Request a new code</a>
+  {% else %}
+    <a href="{{ url_for('auth.activate_request') }}">Request a new code</a>
+  {% endif %}
+  <a href="{{ url_for('auth.login') }}">Back to log in</a>
+</div>
+{% include "auth/_prefill_email.html" %}
+{% endblock %}

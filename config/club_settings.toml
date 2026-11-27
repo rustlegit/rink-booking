@@ -1,0 +1,268 @@
+# club_settings.toml — club-specific operational parameters
+#
+# Controls booking policy, member sync configuration, and other settings
+# that are specific to this club. A different club using the same software
+# would have different values here.
+#
+# Held in version control alongside the application code.
+# After editing, restart the application for changes to take effect.
+#
+# The application validates this file at startup and will refuse to start
+# if any value is missing, of the wrong type, or outside its permitted range.
+#
+# All integer values must be whole numbers greater than zero unless otherwise noted.
+# Parameters marked TO BE CONFIRMED must be resolved before go-live.
+
+[club]
+# Number of rinks at the club.
+# Rinks are numbered 1 to num_rinks and populated once at deployment time
+# by setup_production.py. This value is never read again after initial setup
+# unless the setup script is re-run.
+num_rinks = 8
+
+# Canonical full club name — used in email bodies, page titles, and print headers.
+club_name = "Palmerston Indoor Bowls Club"
+
+# Short name used in email subject lines and browser tab titles.
+# Often the same as club_name_line1 in [header], but may differ.
+club_short_name = "Palmerston"
+
+# Public URL of the booking site — linked in member emails.
+# No trailing slash. Do not include https://.
+booking_url = "booking.palmerston-bowls.club"
+
+# Local timezone (IANA name). Used for the time shown in downloaded file names
+# and other on-screen local times. Stored data (booking times, audit) stays UTC.
+timezone = "Europe/London"
+
+# Friendly sender name shown in the From line of outbound emails.
+# Combined with EMAIL_FROM in secrets.toml to produce e.g.
+#   From: Palmerston Indoor Bowls Club <bookings@palmerston-bowls.club>
+# Recipients see this name in their inbox; the address itself stays in secrets.toml.
+# Leave blank to send with just the bare address (not recommended — looks impersonal).
+email_from_name = "Palmerston Indoor Bowls Club"
+
+[header]
+# Club name displayed in the application header, split across two lines.
+# Adjust font size and weight to suit the length of your club name.
+# Both lines use the same font family as the rest of the application.
+# font_size: any valid CSS font-size value e.g. "16px", "1rem"
+# font_weight: any valid CSS font-weight value e.g. "400" (normal), "700" (bold)
+club_name_line1 = "Palmerston"
+club_name_line1_size = "18px"
+club_name_line1_weight = "700"
+club_name_line2 = "Indoor Bowls Club"
+club_name_line2_size = "11px"
+club_name_line2_weight = "400"
+
+# Club brand colours used throughout the UI.
+# colour_primary:        header background for members — navigation button fill and calendar highlights.
+# colour_accent:         active states, selected date — typically the darker shade of colour_primary.
+# colour_steward_header: header background when a steward is logged in.
+# colour_admin_header:   header background when admin is logged in.
+# Any valid CSS colour value is accepted (hex, rgb(), named colour, etc.).
+colour_primary        = "#42aeed"
+colour_accent         = "#0389cf"
+colour_steward_header = "#5a9a6e"
+colour_admin_header   = "#cc6699"
+
+[session_times]
+# Session start times for this club, as a list of 24-hour integers.
+# 930 = 9:30am, 1130 = 11:30am, 1400 = 2:00pm, 1600 = 4:00pm, 1815 = 6:15pm.
+# Must be in ascending order with at least one entry.
+#
+# This list is the source of truth for initial deployment (seeded by setup_production.py)
+# and for future changes (applied via: flask apply-session-times YYYY-MM-DD).
+# The running app reads session times from the database, not from this file.
+times = [930, 1130, 1400, 1600, 1815]
+
+# Date from which these session times take effect for a fresh install (seeded by
+# setup_production.py). Optional — if omitted, defaults to the day setup_production.py
+# is run. Set an earlier date to load batch data dated before the deploy day, e.g.
+# the start of the indoor season. Has no effect once a session_config record exists.
+effective_from = 2026-01-01
+
+[booking]
+# Default number of days ahead a member can book (admin has no forward booking limit).
+# Individual booking types may override this with their own booking_horizon_days value
+# in booking_types.toml. A value of 0 in booking_types.toml means use this default.
+# Six weeks from 7 Aug 2026 (was four). Nothing depends on the shorter figure —
+# the extra fortnight covers the occasional booking that needs it.
+# Today this governs competitions only: roll-ups, reserved rinks and the ladder
+# set their own 7 days in booking_types.toml and are unaffected.
+default_booking_horizon_days = 42
+
+# How many minutes before session start a new booking is blocked.
+booking_cutoff_minutes = 60
+
+# Booking emails. A member arranging a match books several provisional dates in
+# a few minutes and then confirms one, and each step used to email the booker,
+# every partner and every opponent; a roll-up emailed its organiser once for
+# each player joining. Emails about what MEMBERS do to bookings — of every type
+# — are now held, and each person gets ONE, written from how their bookings
+# stand when it is sent.
+#
+# quiet_minutes     The email goes when nothing of that person's has changed for
+#                   this long. 0 switches holding off: every email goes at once.
+# max_wait_minutes  The longest anyone waits, however long the changes go on.
+# Sent at once regardless: anything staff do to a member's booking, and all
+# account emails (activation codes, password resets).
+booking_email_quiet_minutes = 15
+booking_email_max_wait_minutes = 60
+
+# Maximum number of bowlers that physically fit on one rink (two teams of four).
+# Caps the players on a Reserved booking and sets the upper bound of a Roll-up's
+# member-chosen maximum. A rink for fours holds 8; change only if your rinks differ.
+rink_capacity = 8
+
+# Number of days from today (inclusive) within which rink reallocation is frozen.
+# The freeze is by calendar date regardless of time of day.
+# Default of 2 means today and tomorrow are frozen.
+# Example: if today is Monday, all Monday and Tuesday sessions are frozen.
+# Members cannot trigger rink reallocation within this window.
+# Staff are NOT exempt: the freeze applies to stewards, admin, and staff proxy
+# bookings in the same way as to members. (Staff ARE exempt from the booking
+# horizon — a different rule.)
+reallocation_freeze_days = 2
+
+[provisional]
+# Maximum number of slots permitted in a single provisional group.
+provisional_max_slots = 3
+
+# Days from the booking date within which the member is expected to confirm.
+# After this deadline the slot is marked amber, and a reminder email is sent
+# to the member and admin. Must be >= 1.
+confirmation_window_days = 3
+
+# Members cannot make provisional bookings within this many days of the session.
+# Staff proxy bookings are exempt from this restriction and receive no deadline.
+#
+# System constraint (enforced at startup): min_days_before >= confirmation_window_days + 4.
+# This ensures the confirmation deadline always falls at or before session_date - 4,
+# so the slot is always amber before the pre-cancel warning fires.
+min_days_before = 7
+
+# Whether a provisional booking still unconfirmed two days before its session is
+# cancelled automatically by the early-morning run.
+# When false, nothing is cancelled: the booking stays on the grid as provisional
+# until the member confirms it or it is cancelled by hand. The two reminder
+# emails still go on the same days, worded without the cancellation, and they
+# go for every provisional booking: one made by staff for a member, or one on
+# hold when this was switched off, is reminded like the rest.
+# When true, staff can put a hold on one member's provisional dates for a
+# competition in slot management, which exempts them from the cancellation and
+# from the reminders until the hold is taken off.
+provisional_auto_cancel = false
+
+[rollup]
+# Whether rollup bookers are allowed to close their rollup slot to further joiners.
+# When false, the Close Roll-up button is hidden in the booking panel and the
+# toggle route is blocked.
+# KEEP THIS FALSE while the reduction budget below is in use: a roll-up closed by
+# hand is shut to joiners at any size and spends no budget, so turning this on
+# undoes the budget entirely.
+rollup_close_allowed = false
+
+# The roll-up reduction budget (app/rollup_budget.py).
+# A roll-up's maximum starts at reduction_baseline on the booking form. Raising it
+# is always free. Lowering it withholds places from other members, at a cost of
+# (reduction_baseline - maximum) places, and each session has a budget of places
+# that may be withheld in total. The budget depends on how many rinks are free of
+# club bookings — every rink not held by a roll-up counts as taken — read from
+# reduction_budget: the first value is for 1 free rink, the second for 2, and so
+# on. A session with more free rinks than the list has values uses the last one.
+# The budget is checked when a roll-up is booked or its maximum lowered, never
+# afterwards. The lowest maximum a roll-up can have is 2.
+#   With the row below: 3 or fewer free = no lowering; 4-6 free = one roll-up at 2
+#   or two at 4; 7-8 free = two at 2, or four at 4.
+reduction_baseline = 6
+reduction_budget = [0, 0, 0, 4, 4, 4, 8, 8]   # initial row, decided 23 Sep 2026
+
+[late_finish]
+# Whether late finish bookings are supported.
+# When true, a competition + double-session booking on the last session of the day
+# is booked as a late finish (one slot, marked with an hourglass) rather than a
+# second slot.
+# When false, the double-session checkbox is hidden on the last session of the day.
+late_finish_allowed = true
+
+# How close an evening must be for the chief steward to be emailed about it.
+# She is emailed when an evening starts to finish late (its first late finish)
+# or stops (its last one goes), and only when that evening is fewer than this
+# many days away: 5 = today and the next four days. Further ahead, the hourglass
+# on the grid is the notice. A second late rink on the same evening sends nothing.
+# 0 = no emails.
+chief_steward_notice_days = 5
+
+# Email address of the chief steward who is told of late finishes is NOT set
+# here. Because this file is committed to the public repository,
+# the real address would be exposed to spam harvesters. It is set as
+# CHIEF_STEWARD_EMAIL in secrets.toml (gitignored) instead. Leave it unset there to
+# suppress the email (not recommended for production).
+
+[member_sync]
+# Membership categories that entitle a member to make bookings.
+can_book = ["FULL", "JUNIOR", "LIFE"]
+
+# Membership categories that mean a record should be deactivated.
+deactivated = ["CANCELLED", "DECEASED"]
+
+# Categories that cannot book but are expected and silently skipped.
+# A blank category ("") is a known artefact of the membership software export.
+known_cannot_book = ["FULL ON HOLD", "PENDING", "SOCIAL", "SOCIAL ON HOLD", "OTHER", "STAFF", ""]
+
+# Every category the membership export can carry must appear in exactly one of
+# the three lists above. A membership CSV containing any other value is REFUSED
+# at upload, naming the values it found, and nothing is changed. A new category
+# is added to whichever of the three lists matches what the club means by it,
+# and the same file then uploads.
+#
+# Values are matched uppercase and stripped of surrounding spaces, so the lists
+# must be written in uppercase. A difference in spelling or punctuation is a
+# different category: "FULL - ON HOLD" is not "FULL ON HOLD".
+
+# The most active members that may be absent from the file (in no category at
+# all) while the file also carries other changes. Up to this many, the sync
+# goes ahead and the absent members are deactivated as cancelled. More than
+# this, and the sync is blocked as a possibly incomplete export. A file whose
+# only changes are absences may always be applied. 0 blocks on any absence.
+max_absent_members = 3
+
+# The date in the membership file's name. The export is named with the day it
+# was downloaded, and a file is REFUSED at upload, and nothing is changed, when
+# that date is:
+#   - after today
+#   - more than file_max_age_days before today
+#   - before the date of the file last applied
+#   - the same as the date of the file last applied, and the file was not
+#     downloaded after it
+# A name without a date in this form is refused. A browser's " (1)" on a second
+# copy is ignored. Written as a Python date format for the name without ".csv".
+# Leave blank ("") for no check.
+file_name_date_format = "Full_Data_%d-%m-%Y"
+file_max_age_days = 3
+
+# Number of rows at the top of the CSV to skip before data begins.
+# Set to 1 if the file has a single header row; 0 if the file has no header.
+# Multiple title/header rows at the top can be skipped by increasing this value.
+skip_rows = 1
+
+# Column positions for the fields to extract (1 = first column).
+# Update these if the membership software changes its export format.
+column_person_id           = 27
+column_forename            = 14
+column_surname             = 32
+column_email               = 10
+column_member_number       = 6
+column_membership_category = 23
+
+# The heading expected at each of those positions, in the last of the skipped
+# rows. A membership CSV whose heading at any position differs is REFUSED at
+# upload, naming the column, and nothing is changed. Matched without regard to
+# capitals or surrounding spaces. Not looked at when skip_rows = 0.
+heading_person_id           = "Person ID"
+heading_forename            = "Forenames"
+heading_surname             = "Surname"
+heading_email               = "Email Address"
+heading_member_number       = "Card No."
+heading_membership_category = "Membership Category"

@@ -1,0 +1,12 @@
+{#- The add form's tick grid plus its heading line, as one fragment.
+
+    Rendered into the page by the panel and re-rendered on its own when the
+    starting date changes: the columns are the session times in force on that
+    date, so they can only come from the server, and swapping this fragment
+    leaves the date field itself — and the focus in it — alone. -#}
+{% from 'staff/_cw_grid.html' import cw_grid %}
+<div class="fw-semibold mb-1" style="font-size:14px;">
+  Tick every session the club is normally closed for, from
+  {{ cw_form_from.strftime('%a %-d %b %Y') }}
+</div>
+{{ cw_grid(cw_form_grid, cw_form_ticked, 'cw-a', cw_days) }}

@@ -1,0 +1,127 @@
+{% extends "main/help_base.html" %}
+{% block title %}FAQ &middot; {{ club_short_name }} Rink Booking{% endblock %}
+
+{% block content %}
+<h1>Frequently asked questions</h1>
+<p>New here? Start with the <a href="{{ url_for('main.help_guide') }}">quick guide</a>. This page covers the
+   things people ask once they're up and running.</p>
+
+<h2>Getting in</h2>
+<div class="hp-card">
+<dl class="hp-faq">
+  <dt>I've forgotten my password.</dt>
+  <dd>On the login page choose <strong>Reset password</strong> and enter your email and membership number. If your
+      details match an account, you'll be emailed a 6-digit code to type in, and you can then set a new password.
+      If the email hasn't arrived within a couple of minutes, check your spam or junk folder. If you ask for more
+      than one code, only the newest one works.</dd>
+
+  <dt>I don't have an email address.</dt>
+  <dd>You'll still be able to book using the Kiosk with your card number.</dd>
+
+  <dt>My email is shared with my partner — which account logs in?</dt>
+  <dd>If two accounts share an email, the system will ask for your card number as well as your email.</dd>
+</dl>
+</div>
+
+<h2>Reading the grid</h2>
+<div class="hp-card">
+<dl class="hp-faq">
+  <dt>What do the colours mean?</dt>
+  <dd>Each booking type has its own colour so you can scan the day at a glance — competitions, matches, roll-ups,
+      ladder and so on. The card shows who booked and the type of game.</dd>
+
+  <dt>There's a Ladder, Mixed Drive or League rink I want for a competition — can I take it?</dt>
+  <dd>Yes. Open that rink and choose <strong>Book this rink</strong>. If there is a free rink in the same
+      session, rinks are moved automatically. This isn't allowed in the final few days before the session —
+      ask a steward if you're stuck.</dd>
+</dl>
+</div>
+
+<h2>Bookings</h2>
+<div class="hp-card">
+<dl class="hp-faq">
+  <dt>How far ahead can I book?</dt>
+  <dd>Our rules haven't changed — only competitions can book more than 7 days ahead. The same limit
+      applies to <strong>joining</strong> a roll-up or the ladder. Days when the club is closed all
+      day do not count, so a maintenance week is stepped over: the booking form always tells you
+      the last date you can book.</dd>
+
+  <dt>Can I change a booking after making it?</dt>
+  <dd>You can <strong>edit the details</strong> (partners, opponents, notes) or <strong>cancel</strong> it. To
+      move it to a different rink or time, cancel and rebook, or ask a steward to move it for you.
+      (Tip: copy it first before cancelling.)</dd>
+
+  <dt>Can I book on behalf of another member?</dt>
+  <dd>You can't create a booking in someone else's name. But you <em>can</em> name partners and opponents on
+      your own bookings, and when you <strong>join</strong> a roll-up you can sign up other
+      members alongside yourself (see below). Stewards can make a booking on a member's behalf if needed.</dd>
+
+  <dt>Can I sign up other people when I join a roll-up or the ladder?</dt>
+  <dd>On a roll-up, yes. When you tap <strong>Join</strong> you can add other members — and visitors — alongside
+      yourself, up to the number of places. Everyone you add is emailed, and members you add can leave on their
+      own if their plans change. On the <strong>singles ladder</strong> each member joins for themselves,
+      because each chooses their own games.</dd>
+
+  <dt>I set up a roll-up but can't play now — what can I do?</dt>
+  <dd>Open your roll-up and choose <strong>Leave roll-up</strong>. If others have joined you can <strong>hand it
+      over</strong> to one of them — they become the organiser and can manage it. If no-one else has joined,
+      you can cancel it instead.</dd>
+
+  <dt>What's a "provisional" booking?</dt>
+  <dd>For competitions you can book provisionally while you sort out a date with your opponent. Matching
+      provisional entries are grouped automatically and shown with a <strong>PROVISIONAL</strong> badge. When
+      you're sure, <strong>confirm</strong> it — that keeps your slot and clears the alternatives.</dd>
+
+  <dt>How do I name my opponent?</dt>
+  <dd>In the competition booking panel use <strong>Add opponent</strong>. They'll be notified.</dd>
+
+  <dt>Can I add a visitor (non-member) as a partner?</dt>
+  <dd>Yes — for roll-ups tap <span class="hp-btn">Visitor</span> instead of picking a member.</dd>
+</dl>
+<div class="hp-tip"><strong class="hp-tip-label">Tip:</strong> Recent partners appear below the search box. Just tap to select.</div>
+<dl class="hp-faq">
+  <dt>I booked a double session competition on the last session of the day. What is the hourglass on it?</dt>
+  <dd>It marks a <strong>late finish</strong>: your game plays on past the last session. The hourglass
+      lets the club see that somebody is staying on.</dd>
+
+  <dt>What does MARKER? on a card mean?</dt>
+  <dd>It is a singles game with no marker named yet. Whoever booked it can add the marker's name with
+      Edit booking. The marker doesn't have to be a member &mdash; just type the name. It shows once the date is confirmed.</dd>
+
+  <dt>If I cancel, does my partner or opponent find out?</dt>
+  <dd>Yes — the people named on a booking are emailed when it's made or cancelled, so everyone stays in the loop.
+      The email follows about a quarter of an hour later, and covers everything you have booked or changed
+      in that time in one message.</dd>
+
+  <dt>Sometimes a page takes ages, or seems to have stopped.</dt>
+  <dd>The company that hosts the site is having trouble at the moment, so occasionally a screen
+      takes a minute or two instead of being immediate. You'll see
+      <strong>&ldquo;Still loading &mdash; the internet connection is being slow. Please wait&hellip;&rdquo;</strong>,
+      which means it <em>is</em> working. Wait rather than tapping again &mdash; tapping doesn't
+      speed it up. <strong>Your bookings are safe</strong>, and one that was going through will
+      either complete or not happen at all; it can't half-happen. We're chasing it.</dd>
+</dl>
+</div>
+
+<h2>Account &amp; Kiosk</h2>
+<div class="hp-card">
+<dl class="hp-faq">
+  <dt>What is the Kiosk PIN for?</dt>
+  <dd>It validates you on the club's booking Kiosk, then no-one else can use your name for booking. However it's
+      optional, you don't need to set one.</dd>
+
+  <dt>I've forgotten my Kiosk PIN.</dt>
+  <dd>Log in normally on your own device, go to <strong>Account</strong>, and set a new PIN. A steward can also
+      help at the club.</dd>
+
+  <dt>The Kiosk says "too many incorrect attempts".</dt>
+  <dd>After five wrong PINs the Kiosk stops accepting that PIN for fifteen minutes — that's what keeps anyone
+      else from guessing it. Ask the steward to make the booking for you meanwhile, and set yourself a new PIN
+      from <strong>Account</strong> when you're next on your own device.</dd>
+
+  <dt>The Kiosk logged me out while I was deciding.</dt>
+  <dd>That's deliberate — the shared screen returns to browsing after a short idle period so the next person
+      doesn't book as you. Just identify yourself again.</dd>
+</dl>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <!-- Auto-reload so the page clears itself once maintenance is lifted: each
+       refresh re-requests the same URL — it re-serves this page while the
+       sentinel is present, and lands on the real page once it's removed. -->
+  <meta http-equiv="refresh" content="15">
+  <title>Maintenance — {{ club_name }}</title>
+  <style>
+    /* Inline so the page renders even if nothing else is reachable. */
+    :root { color-scheme: light; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0d1b2a;
+      color: #e9eef5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+    .card {
+      max-width: 30rem;
+      width: 100%;
+      background: #16263a;
+      border: 1px solid #24405e;
+      border-radius: 14px;
+      padding: 2rem 1.75rem;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .icon { font-size: 2.75rem; line-height: 1; margin-bottom: 0.5rem; }
+    h1 { font-size: 1.4rem; margin: 0.25rem 0 0.75rem; }
+    p { font-size: 1.05rem; line-height: 1.5; margin: 0.5rem 0; color: #c2cedd; }
+    .club { font-weight: 600; color: #e9eef5; }
+    .small { font-size: 0.9rem; color: #8ea3bd; margin-top: 1.25rem; }
+  </style>
+</head>
+<body>
+  <div class="card" role="alert">
+    <div class="icon">🛠️</div>
+    <h1>Down for a short update</h1>
+    <p>The <span class="club">{{ club_name }}</span> booking system is briefly
+       offline while we apply an update.</p>
+    <p>It will be back in a few minutes. This page checks automatically and
+       will return to the booking system on its own — no need to refresh.</p>
+    <p class="small">If this page is still showing after 15 minutes, please let
+       the club know.</p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,2322 @@
+{% from 'staff/_cw_grid.html' import cw_grid %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ club_name }} — Staff Panel</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <style>
+    :root {
+      --club-blue: {{ club_colour_primary }};
+      --steward-header-bg: {{ club_colour_steward_header }};
+      --admin-header-bg: {{ club_colour_admin_header }};
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+    body {
+      background: #f0f0f0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .site-header { flex-shrink: 0; }
+
+    /* ── Header ── */
+    .site-header {
+      background: var(--club-blue);
+      color: white;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .site-header .brand { font-size: 18px; font-weight: 700; }
+    .site-header .sub   { font-size: 11px; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; }
+    .site-header .header-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .site-header .header-right a {
+      color: #b8e4ff;
+      text-decoration: none;
+    }
+    .site-header .header-right a:hover { text-decoration: underline; }
+    .btn-grid {
+      background: rgba(255,255,255,0.15);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 5px;
+      padding: 4px 12px;
+      font-size: 13px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn-grid:hover {
+      background: rgba(255,255,255,0.25);
+      color: white;
+      text-decoration: none;
+    }
+    .btn-logout-icon {
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      opacity: 0.85;
+    }
+    .btn-logout-icon:hover { opacity: 1; }
+
+    /* ── Panel layout ── */
+    .panel-layout {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* ── Sidebar ── */
+    .panel-sidebar {
+      width: 180px;
+      flex-shrink: 0;
+      background: white;
+      border-right: 1px solid #ddd;
+      padding: 20px 0;
+      overflow-y: auto;
+    }
+    .sidebar-heading {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #999;
+      padding: 0 20px 8px;
+    }
+    .sidebar-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .sidebar-nav li a {
+      display: block;
+      padding: 10px 20px;
+      font-size: 14px;
+      color: #333;
+      text-decoration: none;
+      border-left: 3px solid transparent;
+    }
+    .sidebar-nav li a:hover {
+      background: #f5f5f5;
+      color: #111;
+    }
+    .sidebar-nav li a.active {
+      background: #e8f4fd;
+      border-left-color: var(--club-blue);
+      color: var(--club-blue);
+      font-weight: 600;
+    }
+    .sidebar-nav li a.disabled {
+      color: #bbb;
+      cursor: default;
+      pointer-events: none;
+    }
+    .sidebar-nav li a.disabled:hover {
+      background: none;
+    }
+
+    /* ── Main content ── */
+    .panel-main {
+      flex: 1;
+      padding: 32px;
+      min-width: 0;
+      overflow-y: auto;
+    }
+    .stub-notice {
+      max-width: 480px;
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 28px 32px;
+      color: #666;
+    }
+    .stub-notice h2 {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .stub-notice p {
+      font-size: 14px;
+      margin: 0;
+    }
+
+    /* ── Member sync ── */
+    .sync-panel {
+      max-width: 860px;
+    }
+    .sync-panel h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .sync-panel .lead {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 24px;
+    }
+    .upload-card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+    .steward-member-results {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      background: white;
+      border: 1px solid #ced4da;
+      border-top: none;
+      border-radius: 0 0 4px 4px;
+      z-index: 200;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .steward-member-result {
+      padding: 7px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .steward-member-result:hover { background: #e8f4fd; }
+    .steward-member-result.no-match { color: #888; cursor: default; }
+    .steward-member-selected {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #198754;
+      font-weight: 600;
+    }
+    .diff-section {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .diff-section-header {
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #eee;
+    }
+    .diff-section-header .badge {
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .diff-section-body {
+      padding: 0;
+    }
+    .diff-row {
+      padding: 10px 20px;
+      font-size: 13px;
+      border-bottom: 1px solid #f0f0f0;
+      display: flex;
+      gap: 16px;
+      align-items: baseline;
+    }
+    .diff-row:last-child {
+      border-bottom: none;
+    }
+    .diff-row .person-id {
+      color: #999;
+      font-size: 11px;
+      white-space: nowrap;
+      min-width: 70px;
+    }
+    .diff-row .name {
+      font-weight: 500;
+      min-width: 160px;
+    }
+    .diff-row .detail {
+      color: #555;
+      flex: 1;
+    }
+    .diff-row .old-val {
+      text-decoration: line-through;
+      color: #999;
+    }
+    .diff-row .new-val {
+      color: #1a6b1a;
+    }
+    .diff-empty {
+      padding: 12px 20px;
+      font-size: 13px;
+      color: #999;
+      font-style: italic;
+    }
+    .confirm-bar {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .confirm-bar p {
+      margin: 0;
+      font-size: 14px;
+      color: #444;
+      flex: 1;
+    }
+
+    /* section colour bands */
+    .diff-header-new      { background: #eef6ee; }
+    .diff-header-reactiv  { background: #eef4fb; }
+    .diff-header-changes  { background: #fafafa; }
+    .diff-header-deactiv  { background: #fdf3f3; }
+    .diff-header-warnings { background: #fffbea; }
+    .diff-header-anomaly  { background: #fff3cd; }
+
+    .sm-bt {
+      display: inline-block; max-width: 100%;
+      border-radius: 4px; padding: 2px 8px;
+      font-size: 12px; font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: #ccc; color: #333;
+    }
+    /* Slot-management badge colours come inline from the slot's snapshot.
+       See the .sm-bt usage below. */
+  </style>
+</head>
+<body>
+
+  {% include "_practice_banner.html" %}
+
+  <!-- Logout confirmation overlay -->
+  <div id="spLogoutConfirm"
+       style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:400; align-items:center; justify-content:center;"
+       onclick="if(event.target===this) this.style.display='none'">
+    <div style="background:white; border-radius:12px; padding:24px 28px; max-width:320px; width:90%; text-align:center; box-shadow:0 8px 32px rgba(0,0,0,0.25);">
+      <p style="margin:0 0 20px; font-size:16px; font-weight:600; color:#333;">Log out?</p>
+      <div style="display:flex; gap:12px; justify-content:center;">
+        <button onclick="document.getElementById('spLogoutConfirm').style.display='none'"
+                style="flex:1; padding:10px; border:1px solid #ccc; border-radius:8px; background:white; font-size:15px; cursor:pointer;">
+          Cancel
+        </button>
+        <a href="{{ url_for('auth.logout') }}"
+           style="flex:1; padding:10px; border-radius:8px; background:#c0392b; color:white; font-size:15px; text-decoration:none; display:flex; align-items:center; justify-content:center; font-weight:600;">
+          Log out
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="site-header"{% if effective_is_admin %} style="background: var(--admin-header-bg);"{% elif effective_is_staff %} style="background: var(--steward-header-bg);"{% endif %}>
+    <div>
+      <div class="brand">{{ club_name }}</div>
+      <div class="sub">Staff Panel</div>
+    </div>
+    <div class="header-right">
+      <a href="{{ url_for('main.index') }}" class="btn-grid">Booking</a>
+      {% if effective_is_admin %}
+        <a href="{{ url_for('staff.lock') }}" class="btn-grid" title="Lock the panel"
+           style="background:rgba(0,0,0,0.15); border-color:rgba(255,255,255,0.2);">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="white" style="vertical-align:-1px; margin-right:4px;"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
+          Lock
+        </a>
+      {% endif %}
+      <button class="btn-logout-icon" title="Log out"
+              onclick="document.getElementById('spLogoutConfirm').style.display='flex'">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="white">
+          <path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Panel body -->
+  <div class="panel-layout">
+
+    <!-- Sidebar -->
+    <nav class="panel-sidebar">
+      <div class="sidebar-heading">Staff Panel</div>
+      <ul class="sidebar-nav">
+
+        <li>
+          <a href="{{ url_for('staff.slots') }}"
+             class="{{ 'active' if active_section == 'slots' else '' }}">
+            Slot management
+          </a>
+        </li>
+
+        {# Admin-only entries: visible but greyed out for stewards #}
+        <li>
+          <a href="{{ url_for('staff.audit') }}"
+             class="{{ 'active' if active_section == 'audit' else '' }}">
+            Booking record
+          </a>
+        </li>
+
+        {# Admin-only entries: visible but greyed out for stewards #}
+        {% if effective_is_admin %}
+          <li>
+            <a href="{{ url_for('staff.batches') }}"
+               class="{{ 'active' if active_section == 'batches' else '' }}">
+              Batch management
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('staff.members') }}"
+               class="{{ 'active' if active_section == 'members' else '' }}">
+              Member accounts
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('staff.stewards') }}"
+               class="{{ 'active' if active_section == 'stewards' else '' }}">
+              Steward management
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('staff.competition_types') }}"
+               class="{{ 'active' if active_section == 'competition_types' else '' }}">
+              Competition types
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('staff.closed_week') }}"
+               class="{{ 'active' if active_section == 'closed_week' else '' }}">
+              Closed session maps
+            </a>
+          </li>
+        {% else %}
+          <li><a class="disabled">Batch management</a></li>
+          <li><a class="disabled">Member accounts</a></li>
+          <li><a class="disabled">Steward management</a></li>
+          <li><a class="disabled">Competition types</a></li>
+          <li><a class="disabled">Closed session maps</a></li>
+        {% endif %}
+
+      </ul>
+    </nav>
+
+    <!-- Main content -->
+    <main class="panel-main">
+
+      {# Flash messages #}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="mb-3" style="max-width:860px;">
+            {% for category, message in messages %}
+              <div class="alert alert-{{ category }} alert-dismissible fade show mb-2" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {# ── Stub sections ── #}
+
+      {% if active_section is none %}
+        {% if effective_is_admin %}
+          <div class="stub-notice">
+            {% if backup_info is none %}
+              <p style="padding:10px 14px; border-radius:5px;
+                        background:#fff3cd; color:#664d03; font-size:14px;">
+                <strong>No database backup has been recorded yet.</strong>
+                If the nightly backup task is set up, this will fill in after its
+                next run. If it is not, the club has no off-site copy.
+              </p>
+            {% elif backup_info.stale %}
+              <p style="padding:10px 14px; border-radius:5px;
+                        background:#f8d7da; color:#842029; font-size:14px;">
+                <strong>Last database backup:
+                {{ backup_info.when.strftime('%-d %b %Y, %H:%M') }} UTC</strong>
+                <span style="font-size:18px; font-weight:700; color:#b00020;">({% if backup_info.age_hours < 48 %}{{ backup_info.age_hours | round(0) | int }} hours{% else %}{{ (backup_info.age_hours / 24) | round(0) | int }} days{% endif %} ago)</span>.
+                A backup is expected every night, so the backup task has
+                probably stopped. Check the Tasks page on PythonAnywhere.
+              </p>
+            {% else %}
+              <p style="font-size:14px; color:#555;">
+                Last database backup:
+                {{ backup_info.when.strftime('%-d %b %Y, %H:%M') }} UTC
+                ({{ backup_info.age_hours | round(0) | int }} hours ago).
+              </p>
+            {% endif %}
+          </div>
+        {% endif %}
+
+      {% elif active_section == 'slots' %}
+        <div class="sync-panel" style="max-width:1100px;">
+          <h2>Slot management</h2>
+
+          {# ── Filter form ── #}
+          <form method="get" action="{{ url_for('staff.slots') }}" class="mb-3 mt-3"
+                style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+            <div>
+              <label class="form-label fw-semibold" style="font-size:13px; margin-bottom:3px;">From</label>
+              <input type="date" name="from_date" class="form-control form-control-sm"
+                     value="{{ from_date.isoformat() if from_date else '' }}" style="width:145px;">
+            </div>
+            <div>
+              <label class="form-label fw-semibold" style="font-size:13px; margin-bottom:3px;">To</label>
+              <input type="date" name="to_date" class="form-control form-control-sm"
+                     value="{{ to_date.isoformat() if to_date else '' }}" style="width:145px;">
+            </div>
+            <div>
+              <label class="form-label fw-semibold" style="font-size:13px; margin-bottom:3px;">Type</label>
+              <select name="booking_type" class="form-select form-select-sm" style="width:170px;">
+                <option value="">All types</option>
+                {% for bt in all_booking_types %}
+                  <option value="{{ bt.key }}" {% if bt_filter == bt.key %}selected{% endif %}>
+                    {{ bt.display_name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label class="form-label fw-semibold" style="font-size:13px; margin-bottom:3px;">Status</label>
+              <select name="status" class="form-select form-select-sm" style="width:130px;">
+                <option value="all"         {% if status_filter != 'provisional'  %}selected{% endif %}>All</option>
+                <option value="provisional" {% if status_filter == 'provisional'  %}selected{% endif %}>Provisional</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label fw-semibold" style="font-size:13px; margin-bottom:3px;">Member</label>
+              {# autocomplete="off" so the browser's own form history doesn't fill the
+                 dropdown with whatever it feels like; the datalist is the pick list. #}
+              <input type="text" name="member" class="form-control form-control-sm"
+                     list="smMemberNames" autocomplete="off"
+                     value="{{ member_filter }}" placeholder="Name search…" style="width:170px;">
+              <datalist id="smMemberNames">
+                {% for n in member_names %}<option value="{{ n }}"></option>{% endfor %}
+              </datalist>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="height:31px;">Filter</button>
+            <a href="{{ url_for('staff.slots') }}" class="btn btn-outline-secondary btn-sm" style="height:31px; line-height:1.7;">Clear</a>
+          </form>
+
+          {# ── Results ── #}
+          {% if slots_data %}
+            {# ── Actions bar (shown when ≥1 row checked) ── #}
+            <div id="smActionsBar"
+                 style="display:flex; visibility:hidden; justify-content:space-between; align-items:center;
+                        margin-bottom:10px; padding:8px 14px;
+                        background:#f0f4ff; border:1px solid #c0cce0; border-radius:6px;">
+              <span id="smActionsCount" style="font-size:13px; font-weight:600; color:#444;"></span>
+              <div>
+                <button type="button" class="btn btn-outline-secondary btn-sm me-2"
+                        onclick="smPrintSelected()">Print selected</button>
+                <button type="button" id="smActionsCancel" class="btn btn-danger btn-sm"
+                        onclick="smOpenCancelModal1()">Cancel selected</button>
+              </div>
+            </div>
+
+            <div class="diff-section">
+              <div class="diff-section-header diff-header-changes" style="justify-content:space-between;">
+                <span>Slots</span>
+                <span class="badge bg-secondary">{{ total_count }}</span>
+              </div>
+              <div class="diff-section-body" style="overflow-x:auto;">
+                <table id="smSlotsTable" style="width:100%; table-layout:fixed; font-size:13px; border-collapse:collapse; min-width:560px;">
+                  <thead>
+                    <tr style="background:#f8f8f8; color:#666; font-size:12px;">
+                      <th style="width:28px; padding:7px 8px; text-align:center;">
+                        <input type="checkbox" id="smSelectAll" class="form-check-input" style="cursor:pointer;" title="Select all">
+                      </th>
+                      <th style="width:150px; padding:7px 8px; text-align:left; font-weight:600;">Date</th>
+                      <th style="width:40px; padding:7px 8px; text-align:left; font-weight:600;">Rink</th>
+                      <th style="padding:7px 8px; text-align:left; font-weight:600;">Details</th>
+                      <th style="width:185px; padding:7px 8px; text-align:left; font-weight:600;">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for d in slots_data %}
+                      {% set slot = d.slot %}
+                      {% set print_date = slot.date.strftime('%a %-d %b') + (' ' + slot.date.year | string if slot.date.year != today_year else '') + ' ' + slot.session_time | session_time %}
+                      {% set _status_parts = [] %}
+                      {% if slot.status == 'provisional' %}{% set _ = _status_parts.append('PROV') %}{% endif %}
+                      {% if d.held %}{% set _ = _status_parts.append('HELD') %}{% endif %}
+                      {% if d.partners_missing %}{% set _ = _status_parts.append('INC') %}{% endif %}
+                      {% if slot.late_finish_approval %}{% set _ = _status_parts.append('⏳') %}{% endif %}
+                      {% set print_status = _status_parts | join(' ') %}
+                      {% set print_details = d.bubble_text + (' ' + d.after_bubble if d.after_bubble else '') %}
+                      <tr style="border-top:1px solid #f0f0f0; {% if d.expiry_warning %}background:#fffbea;{% endif %}"
+                          data-slot-id="{{ slot.id }}"
+                          data-date="{{ print_date | e }}"
+                          data-rink="{{ slot.rink.number }}"
+                          data-details="{{ print_details | e }}"
+                          data-status="{{ print_status | e }}">
+                        <td style="width:28px; padding:7px 8px; text-align:center;">
+                          <input type="checkbox" class="form-check-input sm-row-cb" style="cursor:pointer;">
+                        </td>
+                        <td style="padding:7px 8px; white-space:nowrap;">
+                          {{ slot.date.strftime('%a %-d %b') }} {{ slot.session_time | session_time }}
+                          {% if slot.date.year != today_year %}<div style="font-size:11px; color:#999;">{{ slot.date.year }}</div>{% endif %}
+                        </td>
+                        <td style="padding:7px 8px;">{{ slot.rink.number }}</td>
+                        <td style="padding:6px 8px; overflow:hidden; display:flex; align-items:center; gap:6px; flex-wrap:nowrap;">
+                          <a href="{{ url_for('main.index') }}?date={{ slot.date.isoformat() }}&slot_id={{ slot.id }}&return_url={{ return_url_encoded }}"
+                             class="sm-bt"
+                             style="text-decoration:none; flex-shrink:0; background:{{ slot.booking_type_background_colour }}; color:{{ slot.booking_type_text_colour }};">{{ d.bubble_text }}</a>
+                          {% if d.after_bubble %}<span style="font-size:12px; color:#666; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ d.after_bubble }}</span>{% endif %}
+                        </td>
+                        <td style="padding:7px 8px; white-space:nowrap;">
+                          {% if slot.status == 'provisional' %}
+                            {% if d.held %}
+                            <span class="badge bg-info text-dark" style="min-width:54px; text-align:center;"
+                                  title="Provisional, on hold: not cancelled automatically, no reminders">HELD</span>
+                            {% else %}
+                            <span class="badge {% if d.expiry_warning %}bg-warning text-dark{% else %}bg-secondary{% endif %}"
+                                  style="min-width:54px; text-align:center;"
+                                  {% if d.expires_at %}title="Confirmation deadline: {{ d.expires_at.strftime('%d %b') }}"{% endif %}>
+                              PROV{% if d.expiry_warning %} ⚠{% endif %}
+                            </span>
+                            {% endif %}
+                            {% if d.can_hold %}
+                              <form method="post" action="{{ url_for('staff.slots_provisional_hold') }}" style="display:inline;">
+                                {% for key in ('from_date','to_date','booking_type','member','status') %}
+                                  <input type="hidden" name="{{ key }}" value="{{ request.args.get(key, '') }}">
+                                {% endfor %}
+                                <input type="hidden" name="slot_id" value="{{ slot.id }}">
+                                <input type="hidden" name="hold" value="{{ '0' if d.held else '1' }}">
+                                {% if d.held %}
+                                  <button type="submit" class="btn btn-link btn-sm p-0 ms-1" style="font-size:12px; vertical-align:baseline;"
+                                          title="Take the hold off every provisional date for this competition">Release</button>
+                                {% else %}
+                                  <button type="submit" class="btn btn-link btn-sm p-0 ms-1" style="font-size:12px; vertical-align:baseline;"
+                                          title="Stop every provisional date for this competition being cancelled automatically">Hold</button>
+                                {% endif %}
+                              </form>
+                            {% endif %}
+                          {% else %}
+                            <span class="badge" style="visibility:hidden; min-width:54px; text-align:center;">PROV ⚠</span>
+                          {% endif %}
+                          {% if d.partners_missing %}
+                            <span class="badge text-white ms-1" style="background:#d96b00;"
+                                  title="{{ d.partners_missing }} partner{{ '' if d.partners_missing == 1 else 's' }} still to be named">INC</span>
+                          {% endif %}
+                          {% if slot.late_finish_approval %}
+                            <span class="badge bg-warning text-dark ms-1" title="Late finish">⏳</span>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% else %}
+            <p class="text-muted" style="font-size:14px;">No slots match the current filter.</p>
+          {% endif %}
+        </div>
+
+        {# ── Bulk cancel form (hidden) ── #}
+        <form id="smBulkCancelForm" method="post" action="{{ url_for('staff.slots_bulk_cancel') }}" style="display:none;">
+          {% for key in ('from_date','to_date','booking_type','member','status') %}
+            <input type="hidden" name="{{ key }}" value="{{ request.args.get(key, '') }}">
+          {% endfor %}
+          {# slot_id inputs injected by JS before submit #}
+        </form>
+
+        {# ── Cancel confirmation — step 1 ── #}
+        <div class="modal fade" id="smCancelModal1" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Cancel all selections?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p id="smCancelModal1Text" style="margin:0;"></p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Go back</button>
+                <button type="button" class="btn btn-danger" onclick="smOpenCancelModal2()">Yes, continue</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {# ── Cancel confirmation — step 2 ── #}
+        <div class="modal fade" id="smCancelModal2" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Confirm cancellation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <p id="smCancelModal2Text" style="margin:0;"></p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Do not cancel</button>
+                <button type="button" class="btn btn-danger" onclick="smSubmitBulkCancel()">Cancel bookings</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <script>
+          (function () {
+            var table     = document.getElementById("smSlotsTable");
+            var actBar    = document.getElementById("smActionsBar");
+            var selectAll = document.getElementById("smSelectAll");
+            var cancelBtn = document.getElementById("smActionsCancel");
+
+            if (!table) return;  // no results in list
+
+            function selectedRows() {
+              return Array.from(table.querySelectorAll("tbody tr.sm-selected"));
+            }
+
+            function updateBar() {
+              var n     = selectedRows().length;
+              var total = table.querySelectorAll("tbody tr").length;
+              actBar.style.visibility = n > 0 ? "visible" : "hidden";
+              document.getElementById("smActionsCount").textContent =
+                n + " slot" + (n !== 1 ? "s" : "") + " selected";
+              cancelBtn.textContent = "Cancel " + n + " selected";
+              selectAll.indeterminate = n > 0 && n < total;
+              selectAll.checked = n > 0 && n === total;
+            }
+
+            selectAll.addEventListener("change", function () {
+              table.querySelectorAll("tbody tr").forEach(function (tr) {
+                tr.classList.toggle("sm-selected", selectAll.checked);
+                tr.querySelector("input[type=checkbox]").checked = selectAll.checked;
+              });
+              updateBar();
+            });
+
+            table.addEventListener("change", function (e) {
+              if (e.target.type === "checkbox") {
+                e.target.closest("tr").classList.toggle("sm-selected", e.target.checked);
+                updateBar();
+              }
+            });
+
+            // ── Print ──────────────────────────────────────────────────────────
+            window.smPrintSelected = function () {
+              var rows = selectedRows();
+              if (!rows.length) return;
+              var now     = new Date();
+              var dateStr = now.toLocaleDateString("en-GB");
+              var timeStr = now.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
+              var bodyHtml = "";
+              rows.forEach(function (tr) {
+                var d = tr.dataset;
+                bodyHtml += "<tr><td>" + (d.date    || "") + "</td>" +
+                                "<td>" + (d.rink    || "") + "</td>" +
+                                "<td>" + (d.details || "") + "</td>" +
+                                "<td>" + (d.status  || "") + "</td></tr>";
+              });
+              var count = rows.length;
+              var html =
+                "<!DOCTYPE html><html><head><title>Slot List</title>" +
+                "<style>" +
+                "body{font-family:sans-serif;font-size:12px;margin:20px;}" +
+                "h3{margin:0 0 12px;}" +
+                "table{width:100%;border-collapse:collapse;}" +
+                "th,td{border:1px solid #bbb;padding:4px 8px;text-align:left;}" +
+                "th{background:#f0f0f0;font-weight:bold;}" +
+                ".footer{margin-top:16px;font-size:11px;color:#666;border-top:1px solid #ccc;padding-top:6px;}" +
+                "</style></head><body>" +
+                "<h3>{{ club_name }} — Slot List</h3>" +
+                "<table><thead><tr>" +
+                "<th>Date</th><th>Rink</th><th>Details</th><th>Status</th>" +
+                "</tr></thead><tbody>" + bodyHtml + "</tbody></table>" +
+                "<div class=\"footer\">" + count + " booking" + (count !== 1 ? "s" : "") +
+                " printed at " + dateStr + " " + timeStr + "</div>" +
+                "</body></html>";
+              var w = window.open("", "_blank", "width=800,height=600");
+              w.document.write(html);
+              w.document.close();
+              w.focus();
+              w.print();
+            };
+
+            // ── Cancel step 1 ─────────────────────────────────────────────────
+            window.smOpenCancelModal1 = function () {
+              var n = selectedRows().length;
+              document.getElementById("smCancelModal1Text").textContent =
+                n + " slot" + (n !== 1 ? "s" : "") + " selected. Cancel all of them?";
+              bootstrap.Modal.getOrCreateInstance(
+                document.getElementById("smCancelModal1")
+              ).show();
+            };
+
+            // ── Cancel step 2 ─────────────────────────────────────────────────
+            window.smOpenCancelModal2 = function () {
+              bootstrap.Modal.getInstance(
+                document.getElementById("smCancelModal1")
+              ).hide();
+              var n = selectedRows().length;
+              document.getElementById("smCancelModal2Text").textContent =
+                "Permanently cancel " + n + " booking" + (n !== 1 ? "s" : "") +
+                "? This cannot be undone.";
+              setTimeout(function () {
+                bootstrap.Modal.getOrCreateInstance(
+                  document.getElementById("smCancelModal2")
+                ).show();
+              }, 200);
+            };
+
+            // ── Submit bulk cancel ─────────────────────────────────────────────
+            window.smSubmitBulkCancel = function () {
+              var form = document.getElementById("smBulkCancelForm");
+              form.querySelectorAll("input[name=slot_id]").forEach(function (el) { el.remove(); });
+              selectedRows().forEach(function (tr) {
+                var inp = document.createElement("input");
+                inp.type = "hidden";
+                inp.name = "slot_id";
+                inp.value = tr.dataset.slotId;
+                form.appendChild(inp);
+              });
+              form.submit();
+            };
+          })();
+        </script>
+
+      {% elif active_section == 'batches' %}
+        <div class="sync-panel">
+          <h2>Batch management</h2>
+
+          {# Tab bar #}
+          <ul class="nav nav-tabs mb-3 mt-3" id="batchTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="upload-tab" data-bs-toggle="tab"
+                      data-bs-target="#tab-upload" type="button" role="tab">
+                Upload
+                {% if show_diff %}<span class="badge bg-warning text-dark ms-1" style="font-size:10px;">Review pending</span>{% endif %}
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="batches-tab" data-bs-toggle="tab"
+                      data-bs-target="#tab-batches" type="button" role="tab">
+                Existing batches
+                {% if batches_data %}<span class="badge bg-secondary ms-1" style="font-size:10px;">{{ batches_data | length }}</span>{% endif %}
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+
+            {# ── Upload tab ── #}
+            <div class="tab-pane fade show active" id="tab-upload" role="tabpanel">
+
+              {% if not show_diff %}
+                {# ── Workbooks: every batch type but League ── #}
+                <div class="upload-card">
+                  <h5 style="font-size:15px; font-weight:600; margin-bottom:8px;">Batch workbooks</h5>
+                  <ul style="font-size:13px; margin-bottom:12px; padding-left:20px;">
+                    <li>To add or modify batch bookings download the relevant batch workbook, change it, and then upload it.</li>
+                    <li>To add a completely new batch, put the data in the New sheet of the relevant downloaded workbook, then rename the sheet as required before uploading.</li>
+                    <li>To completely remove a batch delete its sheet.</li>
+                    <li>Don't reuse an old download, download a fresh version every time.</li>
+                  </ul>
+                  <div class="mb-3 d-flex flex-wrap gap-2">
+                    {% for key, title in workbook_types %}
+                      <a class="btn btn-outline-primary btn-sm" href="{{ url_for('staff.batches_workbook_download', type_key=key) }}">&#8681; {{ title }}</a>
+                    {% endfor %}
+                  </div>
+                  <form method="post" action="{{ url_for('staff.batches_workbook_upload') }}" enctype="multipart/form-data" data-slow-upload>
+                    <div class="mb-3">
+                      <input type="text" class="form-control" id="workbook_name"
+                             placeholder="No workbook selected" readonly
+                             style="max-width:480px; cursor:pointer; background:white;"
+                             onclick="document.getElementById('workbook_file').click()">
+                      <input type="file" class="d-none" id="workbook_file" name="workbook_file" accept=".xlsx">
+                    </div>
+                    <button type="submit" class="btn btn-success">Upload and review</button>
+                  </form>
+                </div>
+
+                {# ── League: a CSV from the league system ── #}
+                {# Coloured as League's cards on the grid (booking_types.toml). #}
+                <div class="upload-card mt-3"{% if league_card %} style="background:{{ league_card.background_colour }}; border-color:{{ league_card.border_colour }}; color:{{ league_card.text_colour }};"{% endif %}>
+                  <h5 style="font-size:15px; font-weight:600; margin-bottom:16px;">League upload (CSV)</h5>
+                  <form method="post" action="{{ url_for('staff.batches_upload') }}" enctype="multipart/form-data" data-slow-upload>
+                    <div class="mb-3">
+                      <input type="text" class="form-control" id="batch_csv_name"
+                             placeholder="No file selected" readonly
+                             style="max-width:480px; cursor:pointer; background:white;"
+                             onclick="document.getElementById('batch_csv_file').click()">
+                      <input type="file" class="d-none" id="batch_csv_file" name="csv_file" accept=".csv">
+                      <div class="form-text">The filename (without .csv) becomes the batch identifier.</div>
+                    </div>
+                    <button type="submit" class="btn btn-success">Upload and review</button>
+                  </form>
+                </div>
+
+              {% elif workbook_review %}
+                {# ── Workbook review: one part per changed sheet ── #}
+                {% set wr = workbook_review %}
+                <div class="alert alert-info py-2 mb-3" style="font-size:13px;">
+                  Reviewing the <strong>{{ wr.workbook_title }}</strong> workbook, downloaded {{ wr.made_at_local }}.
+                  {{ wr.batches | length }} sheet{{ 's' if wr.batches | length != 1 else '' }} changed{% if wr.unchanged %}; unchanged: {{ wr.unchanged | join(', ') }}{% endif %}.
+                  {% if pending_since %}
+                    Upload started {{ pending_since | local_time('%d %b %Y at %H:%M') }}.
+                  {% endif %}
+                </div>
+
+                {% for b in wr.batches %}
+                  <div class="mb-4">
+                    <h5 style="font-size:16px; font-weight:600; border-bottom:2px solid #ccc; padding-bottom:4px;">
+                      {{ b.batch_id_str }}
+                      <span style="font-size:13px; font-weight:400; color:#666;">
+                        {% if b.deleted %}— sheet deleted: its bookings from today on are cancelled{% elif b.is_new_batch %}— new batch{% else %}— changed{% endif %}
+                      </span>
+                    </h5>
+                    {% if b.grid_changes %}
+                      <div class="alert alert-warning py-2 mb-3" style="font-size:13px;">
+                        &#9888; Changed on the grid since the workbook was downloaded. Confirming puts these bookings back as the workbook has them:
+                        <ul class="mb-0 mt-1">
+                          {% for g in b.grid_changes %}<li>{{ g }}</li>{% endfor %}
+                        </ul>
+                      </div>
+                    {% endif %}
+                    {% with diff=b.diff, anomalies=b.anomalies, late_finish_notes=b.late_finish_notes,
+                            pool_events=b.pool_events, is_league=false,
+                            is_ladder=(wr.booking_type_key == 'ladder'),
+                            is_calendar=wr.has_calendar %}
+                      {% include "staff/_batch_diff.html" %}
+                    {% endwith %}
+                  </div>
+                {% endfor %}
+
+                <div class="confirm-bar">
+                  {% if wr.batches | selectattr('diff.has_conflicts') | list %}
+                    <p class="text-danger mb-0">Conflicts must be resolved before this upload can be applied. Cancel, resolve them, and upload the workbook again.</p>
+                    <form method="post" action="{{ url_for('staff.batches_cancel') }}" class="d-inline">
+                      <button type="submit" class="btn btn-outline-secondary">Cancel upload</button>
+                    </form>
+                  {% else %}
+                    <p>Review the changes above, then confirm to apply every sheet or cancel to change nothing.</p>
+                    <form method="post" action="{{ url_for('staff.batches_confirm') }}" class="d-inline" data-slow-upload="Applying the workbook — this can take a moment…">
+                      <button type="submit" class="btn btn-success">Confirm and apply</button>
+                    </form>
+                    <form method="post" action="{{ url_for('staff.batches_cancel') }}" class="d-inline">
+                      <button type="submit" class="btn btn-outline-secondary">Cancel</button>
+                    </form>
+                  {% endif %}
+                </div>
+
+              {% else %}
+                {# ── Diff review ── #}
+                <div class="alert alert-info py-2 mb-3" style="font-size:13px;">
+                  Reviewing <strong>{{ batch_id_str }}</strong>
+                  ({{ booking_type_display }}{% if is_new_batch %} — new batch{% else %} — updating existing batch{% endif %}).
+                  {% if pending_since %}
+                    Upload started {{ pending_since | local_time('%d %b %Y at %H:%M') }}.
+                  {% endif %}
+                </div>
+
+                {% include "staff/_batch_diff.html" %}
+
+                {# Confirm / cancel bar #}
+                <div class="confirm-bar">
+                  {% if diff.has_conflicts %}
+                    <p class="text-danger mb-0">Conflicts must be resolved before this upload can be applied. Cancel and re-upload a corrected file.</p>
+                    <form method="post" action="{{ url_for('staff.batches_cancel') }}" class="d-inline">
+                      <button type="submit" class="btn btn-outline-secondary">Cancel upload</button>
+                    </form>
+                  {% else %}
+                    <p>Review the changes above, then confirm to apply them or cancel to discard.</p>
+                    <form method="post" action="{{ url_for('staff.batches_confirm') }}" class="d-inline" data-slow-upload="Applying the batch — this can take a moment…">
+                      <button type="submit" class="btn btn-success">Confirm and apply</button>
+                    </form>
+                    <form method="post" action="{{ url_for('staff.batches_cancel') }}" class="d-inline">
+                      <button type="submit" class="btn btn-outline-secondary">Cancel</button>
+                    </form>
+                  {% endif %}
+                </div>
+
+              {% endif %} {# end show_diff / upload form #}
+            </div>
+
+            {# ── Existing batches tab ── #}
+            <div class="tab-pane fade" id="tab-batches" role="tabpanel">
+              {% if batches_data %}
+                <div class="diff-section">
+                  <div class="diff-section-header diff-header-changes">
+                    <span>Active batches</span>
+                    <span class="badge bg-secondary">{{ batches_data | length }}</span>
+                  </div>
+                  <div class="diff-section-body">
+                    {% for b in batches_data %}
+                      <div class="diff-row">
+                        <span class="name">{{ b.batch_id }}</span>
+                        <span class="detail">{{ b.booking_type or '—' }}</span>
+                        <span class="detail">{{ b.slot_count }} slot{{ 's' if b.slot_count != 1 else '' }}</span>
+                        <span class="detail" style="color:#999; font-size:12px;">{{ b.uploaded_at | local_time('%d %b %Y %H:%M') }}</span>
+                      </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% else %}
+                <p class="text-muted" style="font-size:14px;">No active batches.</p>
+              {% endif %}
+            </div>
+
+          </div> {# end tab-content #}
+        </div>
+
+      {% elif active_section == 'stewards' %}
+        <div class="sync-panel">
+          <h2>Steward management</h2>
+          <p class="lead">Manage steward accounts — grant and revoke steward status, and set login passwords and PINs.</p>
+
+          {# ── Active stewards ── #}
+          <div class="diff-section mb-3">
+            <div class="diff-section-header diff-header-changes">
+              <span>Active stewards</span>
+              <span class="badge bg-secondary">{{ active_stewards | length }}</span>
+            </div>
+            <div class="diff-section-body">
+              {% if active_stewards %}
+                {% for s in active_stewards %}
+                  <div style="border-bottom: 1px solid #f0f0f0;">
+
+                    {# Info row #}
+                    <div class="diff-row" style="border-bottom: none; align-items: center;">
+                      <span class="name">{{ s.member.name if s.member else s.name }}</span>
+                      <span class="detail">{{ (s.member.email if s.member else s.email) or '(no email)' }}</span>
+                      <div class="ms-auto d-flex gap-2 flex-wrap">
+                        <button class="btn btn-sm btn-outline-secondary" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#pin-form-{{ s.id }}"
+                                aria-expanded="false">
+                          Change PIN
+                        </button>
+                        <form method="post" action="{{ url_for('staff.steward_deactivate', steward_id=s.id) }}"
+                              onsubmit="return confirm('Deactivate {{ s.name | e }}? They will no longer be able to log in.')">
+                          <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                        </form>
+                      </div>
+                    </div>
+
+                    {# Change PIN form #}
+                    <div class="collapse px-4 pb-3" id="pin-form-{{ s.id }}">
+                      <form method="post" action="{{ url_for('staff.steward_set_pin', steward_id=s.id) }}"
+                            class="d-flex gap-2 align-items-end flex-wrap">
+                        <div>
+                          <label class="form-label small mb-1 fw-semibold">New PIN (6 digits)</label>
+                          <input type="text" name="pin" class="form-control form-control-sm"
+                                 placeholder="e.g. 123456" inputmode="numeric" pattern="[0-9]{6}"
+                                 minlength="6" maxlength="6" style="width:130px;" required>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">Set PIN</button>
+                      </form>
+                    </div>
+
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div class="diff-empty">No active stewards.</div>
+              {% endif %}
+            </div>
+          </div>
+
+          {# ── Inactive stewards ── #}
+          {% if inactive_stewards %}
+            <div class="diff-section mb-3">
+              <div class="diff-section-header diff-header-deactiv">
+                <span>Inactive stewards</span>
+                <span class="badge bg-secondary">{{ inactive_stewards | length }}</span>
+              </div>
+              <div class="diff-section-body">
+                {% for s in inactive_stewards %}
+                  <div class="diff-row" style="align-items: center;">
+                    <span class="name text-muted">{{ s.member.name if s.member else s.name }}</span>
+                    <span class="detail">{{ (s.member.email if s.member else s.email) or '(no email)' }}</span>
+                    <div class="ms-auto">
+                      <form method="post" action="{{ url_for('staff.steward_reactivate', steward_id=s.id) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+                      </form>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          {# ── Add steward ── #}
+          <div class="upload-card">
+            <h5 class="mb-3">Add steward</h5>
+            {% if available_members %}
+              <form method="post" action="{{ url_for('staff.steward_add') }}">
+                <div class="row g-3 mb-3">
+                  <div class="col-12">
+                    <label for="steward-member-search" class="form-label fw-semibold">Member <span class="text-danger">*</span></label>
+                    <div class="position-relative">
+                      <input type="text" id="steward-member-search" class="form-control"
+                             placeholder="Search by name…" autocomplete="off">
+                      <div id="steward-member-results" class="steward-member-results" style="display:none;"></div>
+                    </div>
+                    <input type="hidden" name="member_id" id="steward-member-id">
+                    <div id="steward-member-selected" class="steward-member-selected" style="display:none;"></div>
+                    <div class="form-text">Only active members without an existing steward account are shown.</div>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="steward-pin" class="form-label fw-semibold">PIN <span class="text-danger">*</span> <span class="text-muted fw-normal">(6 digits)</span></label>
+                    <input type="text" class="form-control" id="steward-pin" name="pin"
+                           inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" required>
+                    <div class="form-text">6-digit numeric PIN for authorising privileged actions.</div>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-success">Add steward</button>
+              </form>
+            {% else %}
+              <p class="text-muted mb-0" style="font-size:14px;">All active members already have steward accounts, or there are no active members.</p>
+            {% endif %}
+          </div>
+
+        </div>
+
+      {# ── Competition types ── #}
+
+      {% elif active_section == 'competition_types' %}
+        <div class="sync-panel">
+          <h2>Competition types</h2>
+          <p class="lead">
+            The competitions members can choose when booking, how many players each needs,
+            and how many sessions it is played over.
+          </p>
+          <p style="max-width:860px;">
+            <a href="{{ url_for('staff.competition_types_download') }}" class="btn btn-outline-secondary btn-sm">
+              Download CSV
+            </a>
+            <span class="text-muted ms-2" style="font-size:14px;">
+              The active competitions, in the format of <code>config/competition_types.csv</code>.
+            </span>
+          </p>
+
+          {# Undecided types. "Member chooses" is a legitimate setting, so nothing else on
+             this page would distinguish a deliberate choice from one nobody has ruled on. #}
+          {% if competition_undecided %}
+            <div class="alert alert-warning" style="max-width:860px;">
+              <strong>{{ competition_undecided | length }} of {{ competition_active_count }}
+              competitions are set to “Member chooses”.</strong>
+              <p class="mb-2 mt-2" style="font-size:14px;">
+                That is a valid setting — use it where the number of sessions depends on the
+                round. But if it is only there because nobody has decided yet, the member is
+                being asked a question they may not be able to answer. Give each one a note,
+                or set a fixed number of sessions.
+              </p>
+              <div style="font-size:14px;">
+                {% for t in competition_undecided %}
+                  <span class="badge bg-light text-dark border me-1 mb-1">
+                    {{ t.category }} / {{ t.format }}{% if not t.note %} <span class="text-danger">— no note</span>{% endif %}
+                  </span>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          {% for category, types in competition_by_category.items() %}
+            <div class="diff-section mb-3">
+              <div class="diff-section-header diff-header-changes">
+                <span>{{ category }}</span>
+                <span class="badge bg-secondary">{{ types | length }}</span>
+              </div>
+              <div class="diff-section-body">
+                {% for t in types %}
+                  <div style="border-bottom: 1px solid #f0f0f0;{% if not t.active %} opacity:.6;{% endif %}">
+
+                    <div class="diff-row" style="border-bottom: none; align-items: center;">
+                      <span class="name">
+                        {{ t.format }}
+                        {% if not t.active %}<span class="badge bg-secondary ms-1">Inactive</span>{% endif %}
+                      </span>
+                      <span class="detail">
+                        {{ {1: 'Singles', 2: 'Pairs', 3: 'Triples', 4: 'Fours'}[t.team_size] }}
+                        · {{ sessions_choices[t.sessions_required] }}
+                        {% if t.live_bookings %}
+                          · <span class="text-muted">{{ t.live_bookings }} live booking{{ 's' if t.live_bookings != 1 }}</span>
+                        {% endif %}
+                        {% if t.note %}<br><em style="color:#666;">{{ t.note }}</em>{% endif %}
+                      </span>
+                      <div class="ms-auto d-flex gap-2 flex-wrap">
+                        <button class="btn btn-sm btn-outline-secondary" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#ct-form-{{ t.id }}"
+                                aria-expanded="false">Edit</button>
+                        {% if t.active %}
+                          <form method="post" action="{{ url_for('staff.competition_type_deactivate', type_id=t.id) }}"
+                                onsubmit="return confirm('Deactivate {{ (t.category ~ ' / ' ~ t.format) | e }}? Members will no longer be able to select it. Existing bookings are unaffected.')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Deactivate</button>
+                          </form>
+                        {% else %}
+                          <form method="post" action="{{ url_for('staff.competition_type_reactivate', type_id=t.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline-success">Reactivate</button>
+                          </form>
+                        {% endif %}
+                      </div>
+                    </div>
+
+                    {# Edit form #}
+                    <div class="collapse px-4 pb-3" id="ct-form-{{ t.id }}">
+                      <form method="post" action="{{ url_for('staff.competition_type_edit', type_id=t.id) }}">
+                        <div class="row g-2 align-items-end">
+                          <div class="col-sm-3">
+                            <label class="form-label small mb-1 fw-semibold">Category</label>
+                            <input type="text" name="category" class="form-control form-control-sm"
+                                   value="{{ t.category }}" maxlength="60" required
+                                   {% if t.live_bookings %}readonly title="Cannot be renamed while live bookings refer to it"{% endif %}>
+                          </div>
+                          <div class="col-sm-3">
+                            <label class="form-label small mb-1 fw-semibold">Format</label>
+                            <input type="text" name="format" class="form-control form-control-sm"
+                                   value="{{ t.format }}" maxlength="60" required
+                                   {% if t.live_bookings %}readonly title="Cannot be renamed while live bookings refer to it"{% endif %}>
+                          </div>
+                          <div class="col-sm-2">
+                            <label class="form-label small mb-1 fw-semibold">Players</label>
+                            <select name="team_size" class="form-select form-select-sm">
+                              {% for n, label in {1: 'Singles', 2: 'Pairs', 3: 'Triples', 4: 'Fours'}.items() %}
+                                <option value="{{ n }}" {{ 'selected' if t.team_size == n }}>{{ label }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                          <div class="col-sm-2">
+                            <label class="form-label small mb-1 fw-semibold">Sessions</label>
+                            <select name="sessions_required" class="form-select form-select-sm">
+                              {% for n, label in sessions_choices.items() %}
+                                <option value="{{ n }}" {{ 'selected' if t.sessions_required == n }}>{{ label }}</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                          <div class="col-sm-2">
+                            <button type="submit" class="btn btn-sm btn-primary w-100">Save</button>
+                          </div>
+                          <div class="col-12">
+                            <label class="form-label small mb-1 fw-semibold">
+                              Note <span class="text-muted fw-normal">— shown to members in the booking panel</span>
+                            </label>
+                            <input type="text" name="note" class="form-control form-control-sm"
+                                   value="{{ t.note }}" maxlength="{{ note_max_len }}"
+                                   placeholder="e.g. One session to the quarter-final; two for the semi-final and final">
+                          </div>
+                        </div>
+                        {% if t.live_bookings %}
+                          <div class="form-text mt-2">
+                            {{ t.live_bookings }} live booking{{ 's' if t.live_bookings != 1 }} use{{ '' if t.live_bookings != 1 else 's' }} this
+                            competition, so the category and format cannot be renamed. Changing the
+                            number of players or sessions will not alter bookings already made.
+                          </div>
+                        {% endif %}
+                      </form>
+                    </div>
+
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+
+          {# ── Add competition type ── #}
+          <div class="upload-card">
+            <h5 class="mb-3">Add competition type</h5>
+            <form method="post" action="{{ url_for('staff.competition_type_add') }}">
+              <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                  <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                  <input type="text" name="category" class="form-control" maxlength="60" required
+                         placeholder="e.g. Club Mens" list="ct-categories">
+                  <datalist id="ct-categories">
+                    {% for category in competition_by_category %}<option value="{{ category }}">{% endfor %}
+                  </datalist>
+                </div>
+                <div class="col-sm-4">
+                  <label class="form-label fw-semibold">Format <span class="text-danger">*</span></label>
+                  <input type="text" name="format" class="form-control" maxlength="60" required
+                         placeholder="e.g. Triples">
+                </div>
+                <div class="col-sm-2">
+                  <label class="form-label fw-semibold">Players <span class="text-danger">*</span></label>
+                  <select name="team_size" class="form-select">
+                    <option value="1">Singles</option>
+                    <option value="2">Pairs</option>
+                    <option value="3">Triples</option>
+                    <option value="4">Fours</option>
+                  </select>
+                </div>
+                <div class="col-sm-2">
+                  <label class="form-label fw-semibold">Sessions <span class="text-danger">*</span></label>
+                  <select name="sessions_required" class="form-select">
+                    {% for n, label in sessions_choices.items() %}
+                      <option value="{{ n }}">{{ label }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-12">
+                  <label class="form-label fw-semibold">Note <span class="text-muted fw-normal">— optional, shown to members when they book</span></label>
+                  <input type="text" name="note" class="form-control" maxlength="{{ note_max_len }}"
+                         placeholder="e.g. One session to the quarter-final; two for the semi-final and final">
+                </div>
+              </div>
+              <button type="submit" class="btn btn-success">Add competition type</button>
+            </form>
+          </div>
+
+        </div>
+
+      {# ── Closed session maps (the closed-week map) ── #}
+
+      {% elif active_section == 'closed_week' %}
+        <div class="sync-panel">
+          <h2>Closed session maps</h2>
+          <p class="lead">
+            A map shows the week&rsquo;s sessions when the club is normally closed. This stops
+            members trying to book those sessions, but batch uploads can be loaded into these
+            sessions, and staff can book individual slots if required.
+            If you want to open a normally closed session, use the booking grid. If extra
+            closures are needed, either close slots individually using the grid or upload a
+            batch of closed slots.
+          </p>
+
+          {# The refusal list. A change is never allowed to shut a session a member has
+             booked, and a bare refusal would give admin nothing to act on. #}
+          {% if cw_clashes %}
+            <div class="alert alert-danger" style="max-width:860px;">
+              <strong>These bookings are in the way</strong>
+              <p class="mb-2 mt-2" style="font-size:14px;">
+                Speak to the members and cancel or move their bookings, then make the change
+                again. Nothing has been altered.
+              </p>
+              <table class="table table-sm mb-0" style="font-size:14px;">
+                <thead><tr><th>Date</th><th>Session</th><th>Rink</th><th>Booking</th><th>Member</th></tr></thead>
+                <tbody>
+                  {% for c in cw_clashes %}
+                    <tr>
+                      <td>{{ c.date }}</td>
+                      <td>{{ c.session }}</td>
+                      <td>{{ c.rink }}</td>
+                      <td>{{ c.booking_type }}</td>
+                      <td>{{ c.member_name }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+
+          {# ── The timeline ── #}
+          {% if not cw_maps %}
+            <div class="alert alert-info" style="max-width:860px;">
+              No map has been set, so no session is treated as normally closed. Closures
+              uploaded as closed batches are unaffected and still show on the grid.
+            </div>
+          {% else %}
+            <div class="diff-section mb-3">
+              <div class="diff-section-header diff-header-changes">
+                <span>Maps, by starting date</span>
+                <span class="badge bg-secondary">{{ cw_maps | length }}</span>
+              </div>
+              <div class="diff-section-body">
+                {% for m in cw_maps %}
+                  <div style="border-bottom: 1px solid #f0f0f0;{% if m.status == 'past' %} opacity:.6;{% endif %}">
+
+                    {# Grid, not flex: the three columns must line up down the list however
+                       long a map name is, and a grid column cannot be pushed by its content. #}
+                    <div class="px-3 py-2" style="display:grid; grid-template-columns:260px 1fr auto; gap:1rem; align-items:start;">
+                      <div style="font-size:14px; overflow-wrap:anywhere;">
+                        <div>Map name: <strong>{{ m.note or '—' }}</strong></div>
+                        <div>Starting date: <strong>{{ m.display }}</strong></div>
+                      </div>
+                      <div style="font-size:14px;">
+                        {% if m.shape_rows %}
+                          {% for row in m.shape_rows %}
+                            <div>
+                              {# Fixed width so the times start at the same point on every
+                                 row — three letters still differ in pixel width. #}
+                              <strong style="display:inline-block; width:2.6em;">{{ row.day }}</strong>
+                              {% for tm in row.times %}{{ tm.label }}{% if tm.unknown %}<span class="text-danger" title="Not a session time in force on this date">*</span>{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}
+                            </div>
+                          {% endfor %}
+                        {% else %}
+                          <em>Nothing closed — every session open.</em>
+                        {% endif %}
+                      </div>
+                      <div class="text-end">
+                        {% if not m.editable %}
+                          <div class="text-muted mb-1" style="font-size:13px;">
+                            This map has started and cannot be changed.
+                          </div>
+                        {% endif %}
+                        <div class="d-flex gap-2 flex-wrap justify-content-end">
+                          {% if m.editable %}
+                            <button class="btn btn-sm btn-outline-secondary" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#cw-form-{{ m.id }}"
+                                    aria-expanded="false">Edit</button>
+                            <form method="post" action="{{ url_for('staff.closed_week_delete', map_id=m.id) }}"
+                                  onsubmit="return confirm('Delete the map starting {{ m.display }}? The map before it will govern those dates instead.')">
+                              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                          {% endif %}
+                          <a class="btn btn-sm btn-outline-primary"
+                             href="{{ url_for('staff.closed_week', applies_from=cw_form_from.isoformat(), copy_from=m.id) }}#cw-add">Copy</a>
+                        </div>
+                      </div>
+                    </div>
+
+                    {# Edit form — only rendered for maps that have not started #}
+                    {% if m.editable %}
+                      <div class="collapse px-4 pb-3" id="cw-form-{{ m.id }}">
+                        <form method="post" action="{{ url_for('staff.closed_week_edit', map_id=m.id) }}">
+                          <div class="row g-2 align-items-end mb-2">
+                            <div class="col-sm-3">
+                              <label class="form-label small mb-1 fw-semibold">Starting date</label>
+                              <input type="date" name="applies_from" class="form-control form-control-sm"
+                                     value="{{ m.iso }}" min="{{ cw_today.isoformat() }}" required>
+                            </div>
+                            <div class="col-sm-6">
+                              <label class="form-label small mb-1 fw-semibold">Map name</label>
+                              <input type="text" name="note" class="form-control form-control-sm"
+                                     value="{{ m.note }}" maxlength="{{ cw_note_max_len }}"
+                                     placeholder="e.g. Standard Winter">
+                            </div>
+                          </div>
+                          {{ cw_grid(m.session_grid, m.cell_keys, 'cw-e-' ~ m.id, cw_days) }}
+                          <button type="submit" class="btn btn-sm btn-success mt-2">Save changes</button>
+                        </form>
+                      </div>
+                    {% endif %}
+
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          {# ── Sessions opened by a dated exception ── #}
+          {% if cw_exceptions %}
+            <div class="diff-section mb-3">
+              <div class="diff-section-header diff-header-changes">
+                <span>Sessions re-opened for booking</span>
+                <span class="badge bg-secondary">{{ cw_exceptions | length }}</span>
+              </div>
+              <div class="diff-section-body">
+                <div class="px-3 py-2" style="font-size:14px; color:#555;">
+                  Listed here are any sessions which were normally closed but have been
+                  re-opened for booking. Opening / closing these sessions is done on the grid.
+                </div>
+                {% for ex in cw_exceptions %}
+                  <div class="px-3 py-2" style="border-top:1px solid #f0f0f0; display:grid; grid-template-columns:260px 1fr auto; gap:1rem; font-size:14px;">
+                    <div><strong>{{ ex.display }}</strong></div>
+                    <div><strong>{{ ex.session }}</strong> — open for booking on every rink</div>
+                    <div class="text-end text-muted">
+                      {% if not ex.in_effect %}
+                        No longer needed — the map does not close that session
+                      {% else %}
+                        Opened by {{ ex.created_by }}
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          {# ── Add a map ── #}
+          <div class="upload-card" id="cw-add">
+            <h5 class="mb-3">Add a map</h5>
+            <p style="font-size:14px; color:#555; max-width:760px;">
+              A map applies from its date onwards until the day before the next map. The last
+              map applies indefinitely. Only future dated maps can be changed.
+            </p>
+
+            {# ONE form, so the date shown is the date saved. The session-time columns are
+               dated, so changing the date has to fetch new ones — but only the grid below is
+               replaced, never the page: a date input fires change on every keystroke (each
+               segment completion is a valid date), so reloading the page here made the field
+               impossible to type in, taking the focus away after the first digit. Ticks
+               already made are sent with the request and come back ticked. With JavaScript
+               off nothing refreshes and the server rejects any session time that does not
+               exist on the date. #}
+            <form method="post" action="{{ url_for('staff.closed_week_add') }}" id="cw-add-form">
+              <div class="row g-2 align-items-end mb-2">
+                <div class="col-sm-3">
+                  <label class="form-label fw-semibold">Starting date</label>
+                  <input type="date" name="applies_from" class="form-control form-control-sm"
+                         value="{{ cw_form_from.isoformat() }}" min="{{ cw_today.isoformat() }}"
+                         required oninput="cwDateChanged()" onchange="cwDateChanged()">
+                </div>
+                <div class="col-sm-6">
+                  <label class="form-label fw-semibold">Map name</label>
+                  <input type="text" name="note" class="form-control form-control-sm"
+                         value="{{ cw_copy_note }}" maxlength="{{ cw_note_max_len }}"
+                         placeholder="e.g. Standard Winter">
+                </div>
+              </div>
+              <div id="cw-add-grid">{% include 'staff/_cw_add_grid.html' %}</div>
+              <button type="submit" class="btn btn-success mt-3">Save map</button>
+            </form>
+            <div class="form-text mt-2">
+              To start from the shape of an existing map, use its Copy button above.
+            </div>
+          </div>
+
+          <script>
+            /* Refresh the tick grid for a new starting date. Debounced, because a date
+               input fires on every keystroke, and it replaces the grid only — the date
+               field keeps its value and its focus, so the date can be typed as well as
+               picked. An incomplete date leaves the value empty and is ignored. */
+            let _cwGridTimer = null;
+            function cwDateChanged() {
+              clearTimeout(_cwGridTimer);
+              _cwGridTimer = setTimeout(_cwRefreshGrid, 400);
+            }
+            function _cwRefreshGrid() {
+              const el = document.querySelector('#cw-add-form input[name="applies_from"]');
+              if (!el || !/^\d{4}-\d{2}-\d{2}$/.test(el.value)) return;
+              const p = new URLSearchParams();
+              p.set("applies_from", el.value);
+              document.querySelectorAll('#cw-add-grid input[name="cells"]:checked')
+                      .forEach(c => p.append("cells", c.value));
+              fetch("{{ url_for('staff.closed_week_grid') }}?" + p.toString())
+                .then(r => r.ok ? r.text() : Promise.reject())
+                .then(html => { document.getElementById("cw-add-grid").innerHTML = html; })
+                .catch(() => { /* leave the old columns; the server checks them on save */ });
+            }
+          </script>
+
+        </div>
+
+      {# ── Member accounts ── #}
+
+      {% elif active_section == 'members' %}
+        <div class="sync-panel">
+          <h2>Member accounts</h2>
+          <p class="lead">Upload a full membership export CSV to synchronise member records.</p>
+
+          {# The deactivation record produced by the last commit. Downloaded by a
+             click and not automatically: a download with no user gesture behind it
+             is a category browsers block, and this one is the only account from
+             which the cancelled bookings can be recreated. #}
+          {% if download_report %}
+            <div class="alert alert-warning py-2 mb-3" style="font-size:13px;">
+              <strong>Save the deactivation record.</strong>
+              It lists every booking cancelled for the members this sync deactivated,
+              and it is the only record from which those bookings can be recreated.
+              <div class="my-2">
+                <a class="btn btn-sm btn-primary"
+                   href="{{ url_for('staff.members_deactivation_report') }}" download>
+                  Download the record
+                </a>
+              </div>
+              If the download does not arrive, click again — the record stays on the
+              server and a failed attempt does not consume it.
+            </div>
+          {% endif %}
+
+          {# Which membership file the accounts were last updated from. Nothing
+             is shown until the first sync after this record began. #}
+          {% if last_sync %}
+            <p class="text-muted mb-3" style="font-size:13px;">
+              Last updated from <strong>{{ last_sync.filename }}</strong>
+              on {{ last_sync.applied_at | local_time('%-d %b %Y at %H:%M') }}{% if last_sync.summary %} — {{ last_sync.summary }}{% endif %}.
+            </p>
+          {% endif %}
+
+          {# Upload form — always visible unless a diff is being reviewed #}
+          {% if not show_diff %}
+            <div class="upload-card">
+              <form method="post" action="{{ url_for('staff.members_upload') }}" enctype="multipart/form-data" data-slow-upload>
+                <div class="mb-3">
+                  <label for="csv_file" class="form-label fw-semibold">Membership export CSV</label>
+                  <input class="form-control" type="file" id="csv_file" name="csv_file" accept=".csv">
+                  {# When the file was downloaded: tells apart two files with the
+                     same date in the name ([member_sync] file_name_date_format). #}
+                  <input type="hidden" id="csv_file_modified" name="file_modified" value="">
+                  <div class="form-text">Upload the full member export from the membership database, as downloaded and not renamed. The file is processed and discarded — it is not stored on the server.</div>
+                </div>
+                <button type="submit" class="btn btn-success">Upload and review changes</button>
+              </form>
+              <script>
+                document.getElementById('csv_file').addEventListener('change', function () {
+                  var f = this.files && this.files[0];
+                  document.getElementById('csv_file_modified').value =
+                    (f && f.lastModified) ? String(f.lastModified) : '';
+                });
+              </script>
+            </div>
+
+          {% else %}
+            {# ── Diff review ── #}
+
+            {# Pending since notice #}
+            {% if pending_since %}
+              <div class="alert alert-info py-2 mb-3" style="font-size:13px;">
+                This review{% if pending_filename %} of <strong>{{ pending_filename }}</strong>{% endif %} was started on {{ pending_since | local_time('%d %b %Y at %H:%M') }}.
+                Confirm or cancel before uploading a new file.
+              </div>
+            {% endif %}
+
+            {# Everything from here to the unchanged count is the change report,
+               and is what Print report prints. #}
+            <div id="msReport">
+
+            {# Anomalies #}
+            {% if anomalies %}
+              <div class="diff-section mb-3">
+                <div class="diff-section-header diff-header-anomaly">
+                  <span>⚠ Anomalies</span>
+                  <span class="badge bg-warning text-dark">{{ anomalies | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  {% for msg in anomalies %}
+                    <div class="diff-row"><span class="detail">{{ msg }}</span></div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# Warnings — can-book members with no card number #}
+            {% if diff.warnings %}
+              <div class="diff-section">
+                <div class="diff-section-header diff-header-warnings">
+                  <span>⚠ Warnings</span>
+                  <span class="badge bg-warning text-dark">{{ diff.warnings | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  {% for w in diff.warnings %}
+                    <div class="diff-row">
+                      <span class="person-id">{{ w.person_id }}</span>
+                      <span class="name">{{ w.name }}</span>
+                      <span class="detail">{{ w.issue }}</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# New members #}
+            <div class="diff-section">
+              <div class="diff-section-header diff-header-new">
+                <span>New members</span>
+                <span class="badge bg-success">{{ diff.new_members | length }}</span>
+              </div>
+              <div class="diff-section-body">
+                {% if diff.new_members %}
+                  {% for row in diff.new_members %}
+                    <div class="diff-row">
+                      <span class="person-id">{{ row.person_id }}</span>
+                      <span class="name">{{ row.name }}</span>
+                      <span class="detail">
+                        {{ row.email or '(no email)' }}
+                        {% if row.card_number %} · Card {{ row.card_number }}{% endif %}
+                      </span>
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="diff-empty">None</div>
+                {% endif %}
+              </div>
+            </div>
+
+            {# Reactivations #}
+            {% if diff.reactivations %}
+              <div class="diff-section">
+                <div class="diff-section-header diff-header-reactiv">
+                  <span>Reactivations</span>
+                  <span class="badge bg-info text-dark">{{ diff.reactivations | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  {% for r in diff.reactivations %}
+                    <div class="diff-row">
+                      <span class="person-id">{{ r.person_id }}</span>
+                      <span class="name">{{ r.name }}</span>
+                      <span class="detail">Previously {{ r.previous_reason }} — now active</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# Name changes #}
+            {% if diff.name_changes %}
+              <div class="diff-section">
+                <div class="diff-section-header diff-header-changes">
+                  <span>Name changes</span>
+                  <span class="badge bg-secondary">{{ diff.name_changes | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  {% for c in diff.name_changes %}
+                    <div class="diff-row">
+                      <span class="person-id">{{ c.person_id }}</span>
+                      <span class="detail">
+                        <span class="old-val">{{ c.old_name }}</span>
+                        &rarr;
+                        <span class="new-val">{{ c.new_name }}</span>
+                      </span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# Email changes #}
+            {% if diff.email_changes %}
+              <div class="diff-section">
+                <div class="diff-section-header diff-header-changes">
+                  <span>Email address changes</span>
+                  <span class="badge bg-secondary">{{ diff.email_changes | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  {% for c in diff.email_changes %}
+                    <div class="diff-row">
+                      <span class="person-id">{{ c.person_id }}</span>
+                      <span class="name">{{ c.name }}</span>
+                      <span class="detail">
+                        <span class="old-val">{{ c.old_email or '(none)' }}</span>
+                        &rarr;
+                        <span class="new-val">{{ c.new_email or '(none)' }}</span>
+                      </span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# Card number changes #}
+            {% if diff.card_changes %}
+              <div class="diff-section">
+                <div class="diff-section-header diff-header-changes">
+                  <span>Card number changes</span>
+                  <span class="badge bg-secondary">{{ diff.card_changes | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  {% for c in diff.card_changes %}
+                    <div class="diff-row">
+                      <span class="person-id">{{ c.person_id }}</span>
+                      <span class="name">{{ c.name }}</span>
+                      <span class="detail">
+                        <span class="old-val">{{ c.old_card or '(none)' }}</span>
+                        &rarr;
+                        <span class="new-val">{{ c.new_card or '(none)' }}</span>
+                      </span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# Steward warnings — members being deactivated who are active stewards #}
+            {% if steward_warnings %}
+              <div class="diff-section mb-3">
+                <div class="diff-section-header" style="background:#fff0e0;">
+                  <span>⚠ Steward accounts affected</span>
+                  <span class="badge bg-warning text-dark">{{ steward_warnings | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  {% for sw in steward_warnings %}
+                    <div class="diff-row">
+                      <span class="name">{{ sw.name }}</span>
+                      <span class="detail" style="color:#c05000;">Active steward account will be deactivated — confirm or cancel above.</span>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# Reason labels and a reusable renderer for a member's affected slots. #}
+            {% set reason_labels = {'cancelled': 'Cancelled', 'deceased': 'Deceased', 'cannot_book': 'No longer eligible to book'} %}
+
+            {% macro affected_slots(slots) %}
+              {% if slots %}
+                <div style="margin-top:6px;">
+                  {% for s in slots %}
+                    <div style="font-size:12.5px; border:2px solid #444; border-radius:6px; padding:6px 9px; margin-bottom:8px; background:#fafafa;">
+                      <div><strong>Slot:</strong> {{ s.slot_line }}{% if s.role == 'booker' %} <span style="color:#c00; font-weight:700;">— SLOT CANCELLED</span>{% endif %}</div>
+                      <div><strong>Booking:</strong> {{ s.booking_line }}</div>
+                      <div><strong>Status:</strong> {{ s.status_line }}</div>
+                      {% if s.booker %}<div><strong>Booker:</strong> {{ s.booker }}</div>{% endif %}
+                      {% if s.other_players %}<div><strong>Other players:</strong> {{ s.other_players | join(', ') }}</div>{% endif %}
+                      {% if s.opponents %}<div><strong>Opponents:</strong> {{ s.opponents | join(', ') }}</div>{% endif %}
+                      {% if s.provisional_others %}<div><strong>Provisional others:</strong> {{ s.provisional_others | join('; ') }}</div>{% endif %}
+                    </div>
+                  {% endfor %}
+                </div>
+              {% else %}
+                <p class="text-muted" style="font-size:12.5px; margin:4px 0 0;">No future bookings.</p>
+              {% endif %}
+            {% endmacro %}
+
+            {# Deactivations (category changes) #}
+            <div class="diff-section">
+              <div class="diff-section-header diff-header-deactiv">
+                <span>Deactivations (category changes)</span>
+                <span class="badge bg-danger">{{ diff.deactivations | length }}</span>
+              </div>
+              <div class="diff-section-body">
+                {% if diff.deactivations %}
+                  <p class="text-muted" style="font-size:12.5px; margin:2px 4px 8px;">
+                    These members move out of a bookable category. All their future bookings
+                    will be cancelled and a downloadable record produced on confirmation.
+                  </p>
+                  {% for d in diff.deactivations %}
+                    <div class="diff-row" style="display:block;">
+                      <div>
+                        <strong>{{ d.name }}{% if d.card_number %} ({{ d.card_number }}){% endif %}</strong>
+                        <span style="color:#a00; font-weight:700;"> - {{ reason_labels.get(d.reason, d.reason | capitalize) }}</span>
+                        {% if d.email_member is defined and not d.email_member %}<span class="text-muted" style="font-size:12px;"> — to {{ d.category }}, member not emailed</span>{% endif %}
+                        {% if d.slots %}<span class="text-muted" style="font-size:12px;"> — {{ d.slots | length }} future booking{{ 's' if d.slots | length != 1 else '' }}</span>{% endif %}
+                      </div>
+                      {{ affected_slots(d.slots) }}
+                    </div>
+                  {% endfor %}
+                {% else %}
+                  <div class="diff-empty">None</div>
+                {% endif %}
+              </div>
+            </div>
+
+            {# Absent members — suspected truncated file #}
+            {% if diff.absent %}
+              <div class="diff-section mb-3">
+                <div class="diff-section-header" style="background:#fde7e7;">
+                  <span>⚠ Members absent from this file</span>
+                  <span class="badge bg-danger">{{ diff.absent | length }}</span>
+                </div>
+                <div class="diff-section-body">
+                  <p style="color:#a00; font-size:13px; margin:2px 4px 8px;">
+                    These active members are not present anywhere in the uploaded file. This often
+                    means the export was truncated.
+                    {% if sync_blocked %}
+                      There are more than {{ max_absent_members }} of them and the file also contains
+                      other changes, so the sync is blocked — re-run with a complete export.
+                    {% else %}
+                      Check that each one is meant to leave. On confirmation they are deactivated
+                      and their future bookings cancelled and recorded.
+                    {% endif %}
+                  </p>
+                  {% for d in diff.absent %}
+                    <div class="diff-row" style="display:block;">
+                      <div>
+                        <strong>{{ d.name }}{% if d.card_number %} ({{ d.card_number }}){% endif %}</strong>
+                        <span style="color:#a00; font-weight:700;"> - Absent</span>
+                        {% if d.slots %}<span class="text-muted" style="font-size:12px;"> — {{ d.slots | length }} future booking{{ 's' if d.slots | length != 1 else '' }}</span>{% endif %}
+                      </div>
+                      {{ affected_slots(d.slots) }}
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endif %}
+
+            {# Unchanged count #}
+            <p class="text-muted" style="font-size:13px; margin: 8px 4px;">
+              {{ diff.no_change }} member record{{ 's' if diff.no_change != 1 else '' }} unchanged.
+            </p>
+
+            </div> {# end msReport #}
+
+            {# Confirm / cancel bar #}
+            <div class="confirm-bar">
+              {% if sync_blocked %}
+                <p style="color:#a00;">
+                  This sync is blocked because more than {{ max_absent_members }} active members are
+                  missing from the file alongside other changes. Cancel and re-upload a complete export.
+                </p>
+                <button type="button" class="btn btn-success" disabled>Confirm and apply</button>
+              {% else %}
+                <p>Review the changes above, then confirm to apply them or cancel to discard.</p>
+                <form method="post" action="{{ url_for('staff.members_confirm') }}" class="d-inline" id="msConfirmForm" data-slow-upload="Applying changes — this can take a moment…">
+                  <button type="submit" class="btn btn-success">Confirm and apply</button>
+                </form>
+              {% endif %}
+              <form method="post" action="{{ url_for('staff.members_cancel') }}" class="d-inline">
+                <button type="submit" class="btn btn-outline-secondary">Cancel</button>
+              </form>
+              {# The report is deleted on confirm, so this is the only moment it
+                 can be printed. Confirm asks; this button prints without applying. #}
+              <button type="button" class="btn btn-outline-primary ms-3" onclick="msPrintReport()">Print report</button>
+            </div>
+
+            {# Asked on Confirm and apply, before anything is sent. #}
+            <div class="modal fade" id="msPrintAskModal" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h5 class="modal-title">Print the changes?</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <p style="margin:0;">Would you like to print a report of the changes?</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary me-auto" data-bs-dismiss="modal">Go back</button>
+                    <button type="button" class="btn btn-outline-success" onclick="msConfirmApply(false)">No print, just update</button>
+                    <button type="button" class="btn btn-success" onclick="msConfirmApply(true)">Yes, print the report</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <script>
+            // Prints the change report alone, in a window of its own, the way
+            // smPrintSelected prints the slot list. The report's markup is taken
+            // as it stands on the page, so a section added above prints without
+            // a second copy to keep in step.
+            window.msPrintReport = function () {
+              var now     = new Date();
+              var dateStr = now.toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+              var timeStr = now.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
+              var fileName = {{ (pending_filename or '') | tojson }};
+              var esc = function (t) { var d = document.createElement("div"); d.textContent = t; return d.innerHTML; };
+              var html =
+                "<!DOCTYPE html><html><head><title>Membership changes</title>" +
+                "<style>" +
+                "body{font-family:sans-serif;font-size:12px;margin:20px;color:#000;}" +
+                "h3{margin:0 0 4px;}" +
+                ".sub{margin:0 0 14px;font-size:12px;color:#333;}" +
+                ".diff-section{border:1px solid #999;border-radius:4px;margin-bottom:12px;}" +
+                ".diff-section-header{padding:6px 10px;font-weight:bold;border-bottom:1px solid #999;display:flex;gap:10px;break-after:avoid;}" +
+                ".badge{border:1px solid #666;border-radius:8px;padding:0 7px;font-size:11px;}" +
+                ".diff-row{padding:5px 10px;border-bottom:1px solid #ddd;display:flex;gap:14px;align-items:baseline;break-inside:avoid;}" +
+                ".diff-row:last-child{border-bottom:none;}" +
+                ".diff-row>div{break-inside:avoid;}" +
+                ".person-id{font-size:10px;color:#555;white-space:nowrap;min-width:70px;}" +
+                ".name{font-weight:bold;min-width:160px;}" +
+                ".detail{flex:1;}" +
+                ".old-val{text-decoration:line-through;color:#555;}" +
+                ".diff-empty{padding:6px 10px;font-style:italic;color:#555;}" +
+                "p{margin:6px 10px;}" +
+                ".footer{margin-top:16px;font-size:11px;color:#666;border-top:1px solid #ccc;padding-top:6px;}" +
+                "</style></head><body>" +
+                "<h3>{{ club_name }} — Membership changes</h3>" +
+                "<p class=\"sub\">" +
+                (fileName ? "File: <strong>" + esc(fileName) + "</strong>. " : "") +
+                "Uploaded {{ pending_since | local_time('%-d %b %Y at %H:%M') if pending_since else '' }}. " +
+                "Printed from the review, before the changes were applied.</p>" +
+                document.getElementById("msReport").innerHTML +
+                "<div class=\"footer\">Printed " + dateStr + " at " + timeStr + "</div>" +
+                "</body></html>";
+              var w = window.open("", "_blank", "width=800,height=600");
+              if (!w) {
+                alert("The browser blocked the print window. Allow pop-ups for this site, then press Print report.");
+                return false;
+              }
+              w.document.write(html);
+              w.document.close();
+              w.focus();
+              w.print();
+              return true;
+            };
+
+            // Confirm and apply asks about the print first. This listener is
+            // registered ahead of the page's data-slow-upload one, so stopping
+            // the event here keeps the button from going busy while the
+            // question is on screen; the second submit, after an answer, goes
+            // through both.
+            (function () {
+              var form = document.getElementById("msConfirmForm");
+              if (!form) return;
+              var answered = false;
+              form.addEventListener("submit", function (e) {
+                if (answered) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                bootstrap.Modal.getOrCreateInstance(
+                  document.getElementById("msPrintAskModal")
+                ).show();
+              });
+              window.msConfirmApply = function (print) {
+                bootstrap.Modal.getInstance(
+                  document.getElementById("msPrintAskModal")
+                ).hide();
+                // The print window takes the report from this page, so it is
+                // written before the form goes.
+                // No print window, no update: the report is gone once applied.
+                if (print && !msPrintReport()) return;
+                answered = true;
+                form.requestSubmit();
+              };
+            })();
+            </script>
+
+          {% endif %} {# end show_diff #}
+        </div>
+
+      {% elif active_section == 'audit' %}
+        <div class="sync-panel" style="max-width:1100px;">
+          <h2>Booking record</h2>
+          <p class="text-muted" style="font-size:13.5px; margin:6px 0 0;">
+            Every booking made, changed, cancelled or reinstated, with who did it.
+            Nothing here can be edited or deleted.
+          </p>
+
+          {# Filter form #}
+          <form method="get" action="{{ url_for('staff.audit') }}" class="mb-3 mt-3"
+                style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+            <div>
+              <label class="form-label fw-semibold" style="font-size:13px; margin-bottom:3px;">From</label>
+              <input type="date" name="from_date" class="form-control form-control-sm"
+                     value="{{ from_date.isoformat() if from_date else '' }}" style="width:145px;">
+            </div>
+            <div>
+              <label class="form-label fw-semibold" style="font-size:13px; margin-bottom:3px;">To</label>
+              <input type="date" name="to_date" class="form-control form-control-sm"
+                     value="{{ to_date.isoformat() if to_date else '' }}" style="width:145px;">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="height:31px;">Filter</button>
+            <a href="{{ url_for('staff.audit') }}" class="btn btn-outline-secondary btn-sm" style="height:31px; line-height:1.7;">Clear</a>
+            {% if audit_rows %}
+              <a href="{{ url_for('staff.audit_download', from_date=from_date.isoformat(), to_date=to_date.isoformat()) }}"
+                 class="btn btn-outline-secondary btn-sm ms-auto" style="height:31px; line-height:1.7;">
+                Download CSV
+              </a>
+            {% endif %}
+          </form>
+
+          {% if audit_rows %}
+            <div class="diff-section">
+              <div class="diff-section-header diff-header-changes" style="justify-content:space-between;">
+                <span>Events</span>
+                <span class="badge bg-secondary">{{ audit_rows | length }}</span>
+              </div>
+              <div class="diff-section-body" style="overflow-x:auto;">
+                <table style="width:100%; font-size:13px; border-collapse:collapse; min-width:680px;">
+                  <thead>
+                    <tr style="background:#f8f8f8; color:#666; font-size:12px;">
+                      <th style="padding:7px 8px 7px 12px; text-align:left; font-weight:600; white-space:nowrap;">Timestamp</th>
+                      <th style="padding:7px 8px; text-align:left; font-weight:600;">Actor</th>
+                      <th style="padding:7px 8px; text-align:left; font-weight:600;">Role</th>
+                      <th style="padding:7px 8px; text-align:left; font-weight:600;">Action</th>
+                      <th style="padding:7px 8px; text-align:left; font-weight:600;">Slot</th>
+                      <th style="padding:7px 8px; text-align:left; font-weight:600;">Subject</th>
+                      <th style="padding:7px 8px 7px 8px; text-align:left; font-weight:600;">Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for r in audit_rows %}
+                      <tr style="border-top:1px solid #f0f0f0;">
+                        <td style="padding:7px 8px 7px 12px; white-space:nowrap; color:#555;">
+                          {{ r.timestamp | local_time }}
+                        </td>
+                        <td style="padding:7px 8px;">{{ r.actor.name if r.actor else '' }}</td>
+                        <td style="padding:7px 8px; color:#777;">{{ r.actor_role }}</td>
+                        <td style="padding:7px 8px;">
+                          <span class="badge
+                            {% if r.action == 'book' %}bg-success
+                            {% elif r.action == 'cancel' %}bg-danger
+                            {% elif r.action == 'confirm' %}bg-primary
+                            {% elif r.action == 'approve' %}bg-info text-dark
+                            {% elif r.action == 'edit' %}bg-secondary
+                            {% elif r.action == 'move' %}bg-warning text-dark
+                            {% elif r.action == 'reinstate' %}bg-success
+                            {% elif r.action in ('join', 'leave') %}bg-light text-dark border
+                            {% else %}bg-light text-dark border
+                            {% endif %}
+                          ">{{ r.action }}</span>
+                        </td>
+                        <td style="padding:7px 8px; color:#777;">
+                          {% if r.slot_id %}
+                            {% if r.slot_id in audit_cancelled_slot_ids %}
+                              <a href="#" style="color:#c0392b; text-decoration:none;"
+                                 onclick="auditOpenCancelledSlot({{ r.slot_id }}); return false;"
+                                 title="Cancelled — click to view details">#{{ r.slot_id }}</a>
+                            {% elif r.slot_id in audit_active_slot_dates %}
+                              <a href="{{ url_for('main.index') }}?slot_id={{ r.slot_id }}&date={{ audit_active_slot_dates[r.slot_id].isoformat() }}"
+                                 style="color:#0389cf; text-decoration:none;">#{{ r.slot_id }}</a>
+                            {% else %}
+                              <span style="color:#bbb;" title="Slot no longer exists">#{{ r.slot_id }}</span>
+                            {% endif %}
+                          {% endif %}
+                        </td>
+                        <td style="padding:7px 8px;">{{ r.subject.name if r.subject else '' }}</td>
+                        <td style="padding:7px 8px; color:#777; font-size:12px;">{{ audit_details.get(r.id, r.detail or '') }}</td>
+                      </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          {% else %}
+            <p class="text-muted" style="font-size:14px;">No events in the selected date range.</p>
+          {% endif %}
+        </div>
+
+      {% endif %}
+
+    </main>
+
+    <!-- Cancelled slot detail modal (audit log) -->
+    <div class="modal fade" id="auditSlotModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header" style="padding:14px 20px;">
+            <h5 class="modal-title" id="auditSlotModalTitle" style="font-size:15px; font-weight:600;">Cancelled Slot</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body" id="auditSlotModalBody" style="padding:20px;">
+            <p class="text-muted text-center py-3">Loading…</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mobile block: staff panel is not usable on phone-sized screens -->
+  <div id="spMobileBlock"
+       style="display:none; position:fixed; inset:0; background:#42aeed; z-index:500;
+              flex-direction:column; align-items:center; justify-content:center;
+              color:white; text-align:center; padding:32px;">
+    <svg viewBox="0 0 24 24" width="48" height="48" fill="white" opacity="0.6" style="margin-bottom:20px;">
+      <path d="M17 1H7C5.9 1 5 1.9 5 3v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm-5 20c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm5-4H7V4h10v13z"/>
+    </svg>
+    <p style="font-size:18px; font-weight:600; margin:0 0 8px;">Staff Panel</p>
+    <p style="font-size:14px; opacity:0.8; margin:0 0 28px;">This screen is too small or in portrait.<br>Please use a PC, or a tablet held in landscape (turn it sideways).</p>
+    <p id="spBlockSize" style="font-size:11px; opacity:0.5; margin:0 0 20px;"></p>
+    <a href="{{ url_for('main.index') }}"
+       style="background:rgba(255,255,255,0.15); border:1px solid rgba(255,255,255,0.35);
+              color:white; text-decoration:none; border-radius:8px; padding:10px 24px; font-size:15px;">
+      Go to booking grid
+    </a>
+  </div>
+
+  <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+  <script>
+    (function () {
+      // The staff panel needs room: allow a PC or a tablet in landscape, and
+      // block phones (any orientation) and portrait tablets. Sizes are in CSS
+      // pixels, which shrink under tablet page zoom — so judge by aspect ratio
+      // plus a height floor (excludes landscape phones) rather than a large
+      // width floor a zoomed tablet can't meet. Desktop-class widths (>=1200)
+      // pass regardless of orientation (portrait monitors). Re-evaluate live
+      // on rotate/resize so turning a tablet sideways clears the block without
+      // needing to navigate.
+      var block  = document.getElementById('spMobileBlock');
+      var sizeEl = document.getElementById('spBlockSize');
+      function updateStaffBlock() {
+        var w = window.innerWidth, h = window.innerHeight;
+        var usable = (w > h && h >= 500) || w >= 1200;
+        block.style.display = usable ? 'none' : 'flex';
+        if (sizeEl) sizeEl.textContent = 'Screen detected: ' + w + ' × ' + h;
+      }
+      updateStaffBlock();
+      window.addEventListener('resize', updateStaffBlock);
+      window.addEventListener('orientationchange', function () {
+        // iOS reports stale dimensions immediately after the event; recheck once settled.
+        setTimeout(updateStaffBlock, 300);
+      });
+    })();
+    (function () {
+      [['batch_csv_file', 'batch_csv_name'], ['workbook_file', 'workbook_name']].forEach(function (ids) {
+        var input = document.getElementById(ids[0]);
+        var display = document.getElementById(ids[1]);
+        if (input && display) {
+          input.addEventListener('change', function () {
+            display.value = this.files[0] ? this.files[0].name : '';
+          });
+        }
+      });
+    })();
+    {% if active_section == 'stewards' and available_members_json is defined and available_members_json %}
+    (function () {
+      var members = {{ available_members_json | tojson }};
+      var searchEl   = document.getElementById('steward-member-search');
+      var resultsEl  = document.getElementById('steward-member-results');
+      var hiddenEl   = document.getElementById('steward-member-id');
+      var selectedEl = document.getElementById('steward-member-selected');
+      if (!searchEl) return;
+
+      function showResults(val) {
+        val = val.trim().toLowerCase();
+        hiddenEl.value = '';
+        selectedEl.style.display = 'none';
+        if (!val) { resultsEl.style.display = 'none'; return; }
+        var filtered = members.filter(function (m) {
+          return m.name.toLowerCase().indexOf(val) !== -1;
+        }).slice(0, 25);
+        if (!filtered.length) {
+          resultsEl.innerHTML = '<div class="steward-member-result no-match">No members found</div>';
+        } else {
+          resultsEl.innerHTML = filtered.map(function (m) {
+            // Names and addresses come from the membership file: escaped
+            // before they reach innerHTML or an attribute.
+            var esc = function (t) {
+              return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            };
+            var label = esc(m.name) + (m.email ? ' <span style="font-size:12px; color:#888;">— ' + esc(m.email) + '</span>' : '');
+            return '<div class="steward-member-result" data-id="' + esc(m.id) + '" data-name="' + esc(m.name) + '">' + label + '</div>';
+          }).join('');
+          resultsEl.querySelectorAll('.steward-member-result[data-id]').forEach(function (el) {
+            el.addEventListener('mousedown', function (e) {
+              e.preventDefault();
+              hiddenEl.value = this.dataset.id;
+              searchEl.value = this.dataset.name;
+              resultsEl.style.display = 'none';
+              selectedEl.textContent = '✔ ' + this.dataset.name;
+              selectedEl.style.display = 'block';
+              searchEl.setCustomValidity('');
+            });
+          });
+        }
+        resultsEl.style.display = 'block';
+      }
+
+      searchEl.addEventListener('input', function () { showResults(this.value); });
+      searchEl.addEventListener('focus', function () { if (this.value) showResults(this.value); });
+      searchEl.addEventListener('blur', function () {
+        setTimeout(function () { resultsEl.style.display = 'none'; }, 150);
+        if (!hiddenEl.value) searchEl.value = '';
+      });
+
+      var form = searchEl.closest('form');
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          if (!hiddenEl.value) {
+            e.preventDefault();
+            searchEl.setCustomValidity('Please select a member from the list.');
+            searchEl.reportValidity();
+          }
+        });
+        searchEl.addEventListener('input', function () { searchEl.setCustomValidity(''); });
+      }
+    })();
+    {% endif %}
+    {% if active_section == 'audit' %}
+    (function () {
+      var _auditModal = null;
+      var _auditSlotId = null;
+
+      function _esc(s) {
+        return s ? String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') : '';
+      }
+
+      window.auditOpenCancelledSlot = function (slotId) {
+        _auditSlotId = slotId;
+        document.getElementById('auditSlotModalTitle').textContent = 'Cancelled Slot #' + slotId;
+        document.getElementById('auditSlotModalBody').innerHTML = '<p class="text-muted text-center py-3">Loading…</p>';
+        if (!_auditModal) _auditModal = new bootstrap.Modal(document.getElementById('auditSlotModal'));
+        _auditModal.show();
+        fetch('/staff/slot/' + slotId + '/detail')
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            document.getElementById('auditSlotModalBody').innerHTML = d.ok ? _auditBuildBody(d) : '<p class="text-danger">' + _esc(d.error) + '</p>';
+          })
+          .catch(function () {
+            document.getElementById('auditSlotModalBody').innerHTML = '<p class="text-danger">Failed to load slot details.</p>';
+          });
+      };
+
+      function _row(label, val) {
+        if (!val && val !== 0) return '';
+        return '<tr><th style="width:150px;font-weight:600;color:#555;padding:5px 14px 5px 0;white-space:nowrap;vertical-align:top;">'
+          + _esc(label) + '</th><td style="padding:5px 0;color:#222;">' + _esc(String(val)) + '</td></tr>';
+      }
+
+      function _auditBuildBody(d) {
+        var rows = '';
+        rows += _row('Date',        d.date_display);
+        rows += _row('Session',     d.session_label);
+        rows += _row('Rink',        d.rink_number ? 'Rink ' + d.rink_number : null);
+        rows += _row('Type',        d.booking_type);
+        rows += _row('Member',      d.member_name);
+        if (d.competition_category) rows += _row('Category', d.competition_category);
+        if (d.competition_format)   rows += _row('Format',   d.competition_format);
+        if (d.competition_details)  rows += _row('Details',  d.competition_details);
+        if (d.line1) rows += _row('Line 1', d.line1);
+        if (d.line2) rows += _row('Line 2', d.line2);
+        if (d.line3) rows += _row('Line 3', d.line3);
+        if (d.max_players)  rows += _row('Max players', d.max_players);
+        if (d.booking_note) rows += _row('Note',        d.booking_note);
+        if (d.is_double_session) rows += _row('Sessions', d.has_continuation ? 'Double session' : 'Double session (second slot gone)');
+        if (d.partners  && d.partners.length)  rows += _row('Partners',  d.partners.join(', '));
+        if (d.opponents && d.opponents.length)  rows += _row('Opponents', d.opponents.join(', '));
+
+        var html = '<table style="border-collapse:collapse;width:100%;font-size:14px;margin-bottom:16px;">' + rows + '</table>';
+
+        if (d.is_pool) {
+          html += '<p class="text-muted mb-0" style="font-size:13px;">Pool booking — cannot be reinstated from here.</p>';
+        } else {
+          var reinstateUrl = '/?date=' + d.date + '&reinstate_slot_id=' + d.slot_id + '&return_url=' + encodeURIComponent('/staff?section=audit');
+          html += '<hr style="margin:0 0 14px;">'
+            + '<p style="font-size:13px;font-weight:600;margin:0 0 8px;">Reinstate this slot</p>'
+            + '<p style="font-size:13px;color:#555;margin:0 0 12px;">Use the grid to pick any free rink, session, and date. '
+            + (d.booking_type === 'competition' ? 'Competition slots are reinstated as provisional and matched to any existing provisional group. ' : '')
+            + 'A success banner will confirm the outcome.</p>'
+            + '<a href="' + reinstateUrl + '" class="btn btn-success btn-sm">Reinstate on grid &rarr;</a>';
+        }
+        return html;
+      }
+    })();
+    {% endif %}
+    {% if effective_is_admin %}
+    (function () {
+      var timeout = {{ admin_inactivity_ms }};
+      var lockUrl = "{{ url_for('staff.lock') }}";
+      var timer = null;
+      function resetTimer() {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { window.location.href = lockUrl; }, timeout);
+      }
+      // Include scroll/wheel/touchmove so reading or scrolling a long review
+      // (e.g. a member-sync diff) counts as activity and does not lock mid-read.
+      ['mousemove', 'keydown', 'click', 'touchstart', 'scroll', 'wheel', 'touchmove'].forEach(function (ev) {
+        document.addEventListener(ev, resetTimer, true);
+      });
+      window.addEventListener('scroll', resetTimer, true);
+      resetTimer();
+    })();
+    {% endif %}
+
+    (function () {
+      // Parsing a full membership export takes about eleven seconds, during
+      // which this page shows no sign of life. On 20 Aug 2026 an admin being
+      // trained pressed the button again and the second request hit the UNIQUE
+      // constraint on pending_uploads and returned a 500. The server now
+      // refuses a second upload politely whatever the timing, but the better
+      // outcome is not sending one -- and the admin being told the first is
+      // still working rather than guessing.
+      document.querySelectorAll('form[data-slow-upload]').forEach(function (form) {
+        var btn = form.querySelector('button[type="submit"]');
+        if (!btn) return;
+        var original = btn.textContent;
+        var busy = form.getAttribute('data-slow-upload')
+                || 'Uploading and checking — this can take a few seconds…';
+        function release() { btn.disabled = false; btn.textContent = original; }
+        form.addEventListener('submit', function () {
+          // In a timeout so the form has already been serialised: a disabled
+          // control is not submitted, and these buttons carry no name today
+          // but might one day.
+          setTimeout(function () {
+            btn.disabled = true;
+            btn.textContent = busy;
+            // If the POST never lands as a navigation -- Stop pressed, the
+            // connection dropped, a worker 502 into some other page -- nothing
+            // else would ever re-enable this, and a dead button reads as a
+            // broken form. Longer than the ~12s these actually take.
+            setTimeout(release, 60000);
+          }, 0);
+        });
+        // Back-button restores this page from the cache with the button still
+        // disabled, which reads as a broken form rather than a busy one.
+        window.addEventListener('pageshow', release);
+      });
+    })();
+  </script>
+</body>
+</html>

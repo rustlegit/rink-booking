@@ -1,0 +1,22 @@
+{% extends "auth/base.html" %}
+
+{% block title %}Set kiosk PIN — {{ club_short_name }} Rink Booking{% endblock %}
+{% block heading %}Set your kiosk PIN{% endblock %}
+
+{% block content %}
+<p>Choose a 6-digit PIN for use at the club kiosk. You will be asked for it after
+   entering your membership card number at the club screen. This prevents anyone
+   else making bookings in your name.</p>
+
+<form method="post">
+  <label for="pin">PIN <small>(6 digits)</small></label>
+  <input type="text" id="pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <label for="confirm_pin">Confirm PIN</label>
+  <input type="text" id="confirm_pin" name="confirm_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <button type="submit">Save PIN</button>
+</form>
+
+<form method="post" style="margin-top: 1rem;">
+  <button type="submit" name="choice" value="skip">Skip for now</button>
+</form>
+{% endblock %}

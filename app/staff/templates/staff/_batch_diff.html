@@ -1,0 +1,305 @@
+{# One batch's review: anomalies, late finishes, conflicts, reallocations,
+   slots to add, cancel and update. Expects diff, anomalies, late_finish_notes,
+   pool_events, is_league and is_ladder, and is_calendar for a workbook that
+   carries the club calendar columns. Used once for a league CSV, and once
+   per changed sheet for a workbook. #}
+{# Anomalies #}
+{% if anomalies %}
+  <div class="diff-section mb-3">
+    <div class="diff-section-header diff-header-anomaly">
+      <span>⚠ Anomalies</span>
+      <span class="badge bg-warning text-dark">{{ anomalies | length }}</span>
+    </div>
+    <div class="diff-section-body">
+      {% for msg in anomalies %}
+        <div class="diff-row"><span class="detail">{{ msg }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{# Late finishes — informational, one line per session #}
+{% if late_finish_notes %}
+  <div class="diff-section mb-3">
+    <div class="diff-section-header diff-header-warnings">
+      <span>Late finish</span>
+      <span class="badge bg-warning text-dark">{{ late_finish_notes | length }}</span>
+    </div>
+    <div class="diff-section-body">
+      {% for msg in late_finish_notes %}
+        <div class="diff-row"><span class="detail">{{ msg }}</span></div>
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+
+{# Conflicts — blocks confirm #}
+{% if diff.conflict_slots %}
+  <div class="diff-section mb-3">
+    <div class="diff-section-header" style="background:#fdf0f0;">
+      <span>&#9888; Conflicts — cannot proceed</span>
+      <span class="badge bg-danger">{{ diff.conflict_slots | length }}</span>
+    </div>
+    <div class="diff-section-body">
+      <table style="width:100%; font-size:13px; border-collapse:collapse;">
+        <thead>
+          <tr style="background:#f8f8f8; color:#666; font-size:12px;">
+            <th style="padding:7px 20px; text-align:left; font-weight:600;">Date</th>
+            <th style="padding:7px 8px; text-align:left; font-weight:600;">Session</th>
+            <th style="padding:7px 8px; text-align:left; font-weight:600;">Rink</th>
+            <th style="padding:7px 8px; text-align:left; font-weight:600;">Conflicts with</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in diff.conflict_slots %}
+            <tr style="border-top:1px solid #f0f0f0;">
+              <td style="padding:7px 20px;">{{ c.date.split('-') | reverse | join('-') }}</td>
+              <td style="padding:7px 8px;">{{ c.session | session_time }}</td>
+              <td style="padding:7px 8px;">{{ c.rink_number }}</td>
+              <td style="padding:7px 8px;">
+                {{ c.conflict_type }}{% if c.conflict_batch %} ({{ c.conflict_batch }}){% endif %}{% if c.reason %} — {{ c.reason }}{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+{# Rink reallocation — informational, one line per session #}
+{% if diff.reallocations %}
+  <div class="diff-section mb-3">
+    <div class="diff-section-header diff-header-warnings">
+      <span>Rinks to be reallocated</span>
+      <span class="badge bg-warning text-dark">{{ diff.reallocations | length }}</span>
+    </div>
+    <div class="diff-section-body">
+      {% for r in diff.reallocations %}
+        <div class="diff-row"><span class="detail">
+          {{ r.date.split('-') | reverse | join('-') }} {{ r.session | session_time }}:
+          {% for m in r.moved %}{{ m.type }}{% if m.batch %} ({{ m.batch }}){% endif %} on rink {{ m.rink_number }}{% if not loop.last %}, {% endif %}{% endfor %}
+          — will move to another rink.
+        </span></div>
+      {% endfor %}
+      <div class="diff-empty" style="padding-top:0;">Rinks are reallocated to accommodate the bookings.</div>
+    </div>
+  </div>
+{% endif %}
+
+{# Missing removals warning #}
+{% if diff.missing_slots %}
+  <div class="diff-section mb-3">
+    <div class="diff-section-header diff-header-warnings">
+      <span>&#9888; Already cancelled</span>
+      <span class="badge bg-warning text-dark">{{ diff.missing_slots | length }}</span>
+    </div>
+    <div class="diff-section-body">
+      <table style="width:100%; font-size:13px; border-collapse:collapse;">
+        <thead>
+          <tr style="background:#f8f8f8; color:#666; font-size:12px;">
+            <th style="padding:7px 20px; text-align:left; font-weight:600;">Date</th>
+            <th style="padding:7px 8px; text-align:left; font-weight:600;">Session</th>
+            <th style="padding:7px 8px; text-align:left; font-weight:600;">Rink</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in diff.missing_slots %}
+            <tr style="border-top:1px solid #f0f0f0;">
+              <td style="padding:7px 20px;">{{ m.date.split('-') | reverse | join('-') }}</td>
+              <td style="padding:7px 8px;">{{ m.session | session_time }}</td>
+              <td style="padding:7px 8px;">{{ m.rink_number }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="diff-empty" style="padding-top:0;">These fixtures are already cancelled. They are skipped on confirm.</div>
+    </div>
+  </div>
+{% endif %}
+
+{# Admin-modified warning #}
+{% if diff.admin_modified_ids %}
+  <div class="alert alert-warning py-2 mb-3" style="font-size:13px;">
+    ⚠ {{ diff.admin_modified_ids | length }} slot{{ 's' if diff.admin_modified_ids | length != 1 else '' }}
+    in this batch {{ 'have' if diff.admin_modified_ids | length != 1 else 'has' }} been manually
+    modified since the last upload — these changes will be overwritten on confirm.
+  </div>
+{% endif %}
+
+{# Slot table macro — league=true: League/Home/Away cols; ladder=true: no text cols #}
+{# The club calendar setting of a row: "No", or "Yes" and the start time
+   when one is given. #}
+{% macro cal_label(r) %}{% if r.on_calendar %}Yes{% if r.calendar_time is not none %}, {{ r.calendar_time | session_time }}{% endif %}{% else %}No{% endif %}{% endmacro %}
+
+{% macro slot_table(rows, league=false, ladder=false, calendar=false) %}
+  <table style="width:100%; font-size:13px; border-collapse:collapse;">
+    <thead>
+      <tr style="background:#f8f8f8; color:#666; font-size:12px;">
+        <th style="padding:7px 20px; text-align:left; font-weight:600;">Date</th>
+        <th style="padding:7px 8px; text-align:left; font-weight:600;">Session</th>
+        <th style="padding:7px 8px; text-align:left; font-weight:600;">Rink</th>
+        {% if league %}
+          <th style="padding:7px 8px; text-align:left; font-weight:600;">League</th>
+          <th style="padding:7px 8px; text-align:left; font-weight:600;">Home team</th>
+          <th style="padding:7px 20px; text-align:left; font-weight:600;">Away team</th>
+        {% elif ladder %}
+          <th style="padding:7px 20px; text-align:left; font-weight:600;">Sessions</th>
+        {% else %}
+          <th style="padding:7px 8px; text-align:left; font-weight:600;">Line 1</th>
+          <th style="padding:7px 8px; text-align:left; font-weight:600;">Line 2</th>
+          <th style="padding:7px 8px; text-align:left; font-weight:600;">Line 3</th>
+          <th style="padding:7px {{ '8' if calendar else '20' }}px; text-align:left; font-weight:600;">Sessions</th>
+          {% if calendar %}
+            <th style="padding:7px 20px; text-align:left; font-weight:600;">Calendar</th>
+          {% endif %}
+        {% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in rows %}
+        <tr style="border-top:1px solid #f0f0f0;">
+          <td style="padding:7px 20px;">{{ s.date.split('-') | reverse | join('-') }}{% if s.admin_modified %} <span style="color:#b55;" title="Manually moved since upload">⚠</span>{% endif %}</td>
+          <td style="padding:7px 8px;">{{ s.session | session_time }}</td>
+          <td style="padding:7px 8px;">{{ s.rink_number }}</td>
+          {% if league %}
+            <td style="padding:7px 8px;">{{ s.line1 or '—' }}</td>
+            <td style="padding:7px 8px;">{{ s.line2 or '—' }}</td>
+            <td style="padding:7px 20px;">{{ s.line3 or '—' }}</td>
+          {% elif ladder %}
+            <td style="padding:7px 20px;">{{ s.num_sessions if s.num_sessions > 1 else '' }}</td>
+          {% else %}
+            <td style="padding:7px 8px;">{{ s.line1 or '—' }}</td>
+            <td style="padding:7px 8px;">{{ s.line2 or '—' }}</td>
+            <td style="padding:7px 8px;">{{ s.line3 or '—' }}</td>
+            <td style="padding:7px {{ '8' if calendar else '20' }}px;">{{ s.num_sessions if s.num_sessions > 1 else '' }}</td>
+            {% if calendar %}
+              <td style="padding:7px 20px;">{{ cal_label(s) }}</td>
+            {% endif %}
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endmacro %}
+
+{# New slots #}
+<div class="diff-section mb-3">
+  <div class="diff-section-header diff-header-new">
+    <span>Slots to add</span>
+    <span class="badge bg-success">{{ diff.new_slots | length }}</span>
+  </div>
+  <div class="diff-section-body">
+    {% if diff.new_slots %}
+      {{ slot_table(diff.new_slots, league=is_league, ladder=is_ladder, calendar=is_calendar|default(false)) }}
+    {% else %}
+      <div class="diff-empty">None</div>
+    {% endif %}
+  </div>
+</div>
+
+{# Pool events — what this upload does to sign-up lists #}
+{% if pool_events %}
+  {# A file that leaves an event no rinks is listed under Conflicts. #}
+  {% set _reshaped = pool_events | selectattr('classification', 'equalto', 'reshaped')
+                                 | selectattr('participant_count') | list %}
+  {% if _reshaped %}
+    <div class="alert alert-info py-2 mb-3" style="font-size:13px;">
+      {% for e in _reshaped %}
+        <div{% if not loop.first %} class="mt-1"{% endif %}>
+          {{ e.label }} moves from rink{{ 's' if e.from_rinks | length != 1 else '' }}
+          {{ e.from_rinks | join(', ') }} to rink{{ 's' if e.to_rinks | length != 1 else '' }}
+          {{ e.to_rinks | join(', ') }}. The {{ e.participant_count }}
+          participant{{ 's' if e.participant_count != 1 else '' }} keep their
+          place{{ 's' if e.participant_count != 1 else '' }} and are <strong>not</strong> notified.
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endif %}
+
+{# Removed slots #}
+<div class="diff-section mb-3">
+  <div class="diff-section-header diff-header-deactiv">
+    <span>Slots to cancel</span>
+    <span class="badge bg-danger">{{ diff.removed_slots | length }}</span>
+  </div>
+  <div class="diff-section-body">
+    {% if diff.removed_slots %}
+      {% set _moved = diff.removed_slots | selectattr('admin_modified') | list %}
+      {% if _moved %}
+        <div class="alert alert-warning py-2 mb-2" style="font-size:13px;">
+          ⚠ {{ _moved | length }} slot{{ 's' if _moved | length != 1 else '' }} to cancel
+          {{ 'have' if _moved | length != 1 else 'has' }} been manually moved since upload —
+          the upload will cancel the moved version and re-create it at the original position.
+        </div>
+      {% endif %}
+      {{ slot_table(diff.removed_slots, league=is_league, ladder=is_ladder) }}
+    {% else %}
+      <div class="diff-empty">None</div>
+    {% endif %}
+  </div>
+</div>
+
+{# Modified slots #}
+{% if diff.modified_slots %}
+  <div class="diff-section mb-3">
+    <div class="diff-section-header diff-header-changes">
+      <span>Slots to update</span>
+      <span class="badge bg-secondary">{{ diff.modified_slots | length }}</span>
+    </div>
+    <div class="diff-section-body">
+      <table style="width:100%; font-size:13px; border-collapse:collapse;">
+        <thead>
+          <tr style="background:#f8f8f8; color:#666; font-size:12px;">
+            <th style="padding:7px 20px; font-weight:600;">Date</th>
+            <th style="padding:7px 8px; font-weight:600;">Session</th>
+            <th style="padding:7px 8px; font-weight:600;">Rink</th>
+            <th style="padding:7px 8px; font-weight:600;">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in diff.modified_slots %}
+            <tr style="border-top:1px solid #f0f0f0;">
+              <td style="padding:7px 20px;">{{ m.date.split('-') | reverse | join('-') }}</td>
+              <td style="padding:7px 8px;">{{ m.session | session_time }}</td>
+              <td style="padding:7px 8px;">{{ m.rink_number }}</td>
+              <td style="padding:7px 8px;">
+                {% if m.type_changed %}
+                  Booking type updated<br>
+                {% endif %}
+                {% if m.old.line1 != m.new.line1 %}
+                  Line 1: <span class="old-val">{{ m.old.line1 or '—' }}</span> → <span class="new-val">{{ m.new.line1 or '—' }}</span><br>
+                {% endif %}
+                {% if m.old.line2 != m.new.line2 %}
+                  Line 2: <span class="old-val">{{ m.old.line2 or '—' }}</span> → <span class="new-val">{{ m.new.line2 or '—' }}</span><br>
+                {% endif %}
+                {% if m.old.line3 != m.new.line3 %}
+                  Line 3: <span class="old-val">{{ m.old.line3 or '—' }}</span> → <span class="new-val">{{ m.new.line3 or '—' }}</span><br>
+                {% endif %}
+                {% if m.old.num_sessions != m.new.num_sessions %}
+                  Sessions: <span class="old-val">{{ m.old.num_sessions }}</span> → <span class="new-val">{{ m.new.num_sessions }}</span><br>
+                {% endif %}
+                {% if m.old.on_calendar is defined and (m.old.on_calendar != m.new.on_calendar or m.old.calendar_time != m.new.calendar_time) %}
+                  Club calendar: <span class="old-val">{{ cal_label(m.old) }}</span> → <span class="new-val">{{ cal_label(m.new) }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endif %}
+
+{# No change count #}
+{% if diff.no_change %}
+  <p class="text-muted" style="font-size:13px; margin:8px 4px;">
+    {% if is_league %}
+      {{ diff.no_change }} match{{ 'es' if diff.no_change != 1 else '' }} unchanged.
+    {% else %}
+      {{ diff.no_change }} slot{{ 's' if diff.no_change != 1 else '' }} unchanged.
+    {% endif %}
+  </p>
+{% endif %}
+

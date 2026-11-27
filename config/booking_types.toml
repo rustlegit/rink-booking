@@ -1,0 +1,706 @@
+# booking_types.toml — booking type definitions and rules
+#
+# Each [[booking_types]] section defines one booking type.
+# To add a new booking type, copy an existing section and edit the values.
+# After editing, restart the application for changes to take effect.
+#
+# The application validates this file at startup and will refuse to start
+# if any value is missing, of the wrong type, or not in the permitted set.
+#
+# SNAPSHOT PRINCIPLE:
+# When a slot is created, the booking type rules that govern its behaviour are
+# copied onto the slot record. Existing slots are NOT affected when this file
+# is changed - they carry their own snapshot of the rules that applied when
+# they were booked. If a rule change causes existing slots to behave undesirably,
+# the recovery procedure is to delete the affected slots and rebook them.
+# The system makes no attempt to migrate existing records automatically.
+#
+# Field reference:
+#
+#   key
+#     Internal identifier stored on every slot record of this type.
+#     Changing this value once the system is live will cause a mismatch between
+#     existing slot records (which retain the old key) and the new key in this file.
+#     This may affect filtering and reporting but will not affect slot behaviour,
+#     since all rule fields are copied to the slot record at booking time.
+#     Avoid changing unless necessary.
+#
+#   display_name
+#     Human-readable name shown in menus, booking forms, and detail panels.
+#
+#   display_name_card_line1
+#     Text shown on the rink card line 1 when line1_source = "type_name".
+#     Has no effect for any other line1_source value.
+#
+#   background_colour
+#     Card background colour as a CSS hex value e.g. "#4a4a4a".
+#     APPLIES TO NEW SLOTS ONLY. Like every other value in this file, the colour
+#     is copied onto each slot as it is created and is never re-read, so changing
+#     it here leaves every existing booking looking exactly as it did. Expect a
+#     mixed grid afterwards: bookings made before the change keep the old colour,
+#     ones made after get the new. To recolour what is already there, update the
+#     booking_type_background_colour column across the slots table as a one-off.
+#
+#   border_colour
+#     Card border colour as a CSS hex value. Typically a darker shade of background_colour.
+#
+#   text_colour
+#     Card text colour. Must provide sufficient contrast against background_colour.
+#     Valid values: white, black
+#
+#   staff_only
+#     If true, only staff (admin or steward) can create slots of this type.
+#     Members cannot create slots of this type.
+#     See Section 6 of the requirements document for the full definition of
+#     staff roles and their differences.
+#     Valid values: true, false
+#
+#   max_players
+#     Fixed player cap for this booking type. 0 = no fixed cap.
+#     For rollup, the cap is set per slot by the member at booking time and
+#     stored on the slot record — set to 0 here.
+#     For pool booking types, this is the cap per allocated rink. Total pool
+#     capacity = max_players × number of currently allocated rinks for the event.
+#
+#   has_owner
+#     If true, the booker has ownership and management rights over the slot.
+#     Ownership is fixed at booking time. Staff can transfer ownership
+#     to another member if the original booker becomes unavailable.
+#     Valid values: true, false
+#
+#   owner_can_close
+#     If true, the owner can manually close the slot to prevent further joining.
+#     Only meaningful when has_owner = true and joining_allowed = true.
+#     Valid values: true, false
+#
+#   joining_allowed
+#     If true, other members can add themselves to an existing slot of this type.
+#     Not meaningful for pool booking types — use pool_member_joining instead.
+#     Valid values: true, false
+#
+#   member_create_allowed
+#     If true, a member may create a new slot of this type (subject to
+#     member_create_only_when_full below). If false, members cannot create
+#     slots of this type at all — only staff can.
+#     Note: staff_only = true already prevents member creation entirely;
+#     member_create_allowed is only meaningful when staff_only = false.
+#     Not meaningful for pool booking types — pool slots are always staff-created
+#     via batch upload.
+#     Valid values: true, false
+#
+#   member_create_only_when_full
+#     Only meaningful when member_create_allowed = true and pool_booking = false.
+#     If true, a member can only create a new slot of this type in a session if
+#     all existing slots of this type in that session are already at max_players.
+#     If any slot has space the member must join that one instead.
+#     If false, a member may create a new slot regardless of whether existing
+#     slots have space.
+#     Member-created slots of this type dissolve when the last participant leaves.
+#     Staff-created slots persist empty and remain available to join.
+#     Valid values: true, false
+#
+#   partner_entry
+#     Controls partner entry UI and validation at booking time.
+#     Valid values:
+#       none     - no partner entry presented
+#       optional - partner entry presented, naming not enforced
+#       required - partner entry presented, and anyone named is validated as an
+#                  active member
+#
+#     "required" is about VALIDATION, not COMPLETENESS, and the difference is
+#     deliberate (decided 14 Aug 2026). A competition booking is accepted with
+#     fewer partners than the format's team size — entering as "J Smith + ANO",
+#     with the partner still to be decided, is normal club practice. It is not
+#     the booking system's job to police who turned up; the game card is the
+#     record of who actually played. An incomplete team is MARKED, not
+#     prevented — the INC badge on the card and a line in the confirmation
+#     email — and nothing else acts on it. Do not "fix" the missing count
+#     check.
+#
+#   provisional_allowed
+#     If true, slots of this type can be created as part of a provisional group.
+#     Valid values: true, false
+#
+#   can_trigger_reallocation
+#     If true, a booking of this type on a rink occupied by a reallocation-allowed
+#     slot will automatically attempt rink reallocation to free up the requested rink.
+#     If false, the booking is simply denied if the rink is occupied.
+#     Reallocation only proceeds when both conditions are met: the incoming booking
+#     type has can_trigger_reallocation = true AND the occupying slot type has
+#     reallocation_allowed = true.
+#     Valid values: true, false
+#
+#   reallocation_allowed
+#     If true, slots of this type may be moved to a free rink to accommodate an
+#     incoming booking whose type has can_trigger_reallocation = true.
+#     Valid values: true, false
+#
+#   notify_owner_on_join
+#     If true, an email is sent to the owner when a member joins the slot.
+#     Only meaningful when has_owner = true.
+#     Valid values: true, false
+#
+#   notify_owner_on_leave
+#     If true, an email is sent to the owner when a joined member leaves or withdraws.
+#     Only meaningful when has_owner = true.
+#     Valid values: true, false
+#
+#   notify_participant_on_booking
+#     If true, an email confirmation is sent to a member when they join or are added.
+#     Valid values: true, false
+#
+#   notify_participant_on_cancel
+#     If true, an email is sent to each participant if the slot is cancelled.
+#     Valid values: true, false
+#
+#   line1_source
+#     Source of the rink card line 1 text.
+#     Valid values:
+#       type_name   - uses display_name_card_line1 from this file
+#       text        - free text supplied at batch upload time (from the CSV) or
+#                     entered by staff at manual booking time
+#       category    - uses the competition_category field on the slot record,
+#                     copied from the competition_types lookup at booking time
+#                     (competition slots only)
+#
+#   line2_source
+#     Source of the rink card line 2 text.
+#     Valid values:
+#       none        - line 2 not shown
+#       pool_count  - shows "N joined / M places" derived from live pool data
+#                     (pool booking types with pool_member_joining = true only)
+#       text        - free text supplied at batch upload time (from the CSV) or
+#                     entered by staff at manual booking time
+#       booker_name - name of the member who made the booking
+#       format      - competition_format field from the slot record, copied from
+#                     the competition_types lookup at booking time
+#                     (competition slots only)
+#
+#   line3_source
+#     Source of the rink card line 3 text.
+#     Valid values:
+#       none        - line 3 not shown
+#       text        - free text supplied at batch upload time (from the CSV) or
+#                     entered by staff at manual booking time
+#       booker_name - name of the member who made the booking
+#       booking_note - optional free-text note entered by member at booking time
+#                     (reserved slots only)
+#
+#   line1_style / line2_style / line3_style
+#     Font styling applied to each card line. Space-separated keywords.
+#     Empty string = no extra styling (inherit CSS class default).
+#     Valid keywords: bold, italic, underline, uppercase
+#     Keywords may be combined: "bold italic"
+#     Note: card-line1 is already bold by default via CSS; use line1_style = ""
+#     unless you want to add italic, underline, or uppercase on top of that.
+#
+#   line1_size / line2_size / line3_size
+#     Font size for each card line. Any valid CSS font-size value e.g. "13px", "0.85rem".
+#     Empty string = inherit from CSS class (line1 defaults to 13px, lines 2–3 to 12px).
+#
+#   booking_horizon_days
+#     Maximum number of days ahead a member may book this type.
+#     0 = use the default member booking horizon defined by default_booking_horizon_days
+#     in club_settings.toml.
+#     Any non-zero value overrides the global horizon for this type only.
+#     Admin has no forward booking limit regardless of this value.
+#
+#   double_session_allowed
+#     If true, a member may choose to book two consecutive sessions (double session)
+#     when creating a slot of this type. The double-session checkbox only appears in
+#     the booking panel when the selected type has this set to true and the following
+#     session on the same rink is free.
+#     Staff are not subject to this restriction and may create multi-session slots of
+#     any type via batch upload.
+#     Valid values: true, false
+#
+#   member_sets_max_players
+#     If true, the member must choose a maximum player count (1–8) when creating a
+#     slot of this type. The chosen value is stored on the slot record.
+#     Only meaningful for types where max_players = 0 in this file and the cap is
+#     intended to be set per slot rather than being fixed or absent.
+#     Valid values: true, false
+#
+#   hour_choice
+#     Whether a person on a booking of this type may say they are playing for part
+#     of the two-hour session. Optional — omitted means "none".
+#       none          - nobody is asked.
+#       one_hour      - a person may be marked as playing one hour only, and then
+#                       says which hour. It is a label for the steward's daily
+#                       sheet ("J Smith(h1)", "J Smith(h2)") and changes no count:
+#                       the rink still holds max_players people.
+#                       Needs joining_allowed = true.
+#       first_second  - for a pool of one-hour games (the singles ladder). A
+#                       joiner must pick "2 games if space permits", "only 1
+#                       game in hour 1" or "only 1 game in hour 2". Each hour
+#                       holds half the event's places; second games use the
+#                       hour-2 places nobody has taken, in joining order. Needs
+#                       pool_booking and pool_member_joining both true and an
+#                       even max_players.
+#     Valid values: "none", "one_hour", "first_second"
+#
+#   pool_booking
+#     If true, this type uses the pool booking model: staff upload one or more rink
+#     slots for an event and members join a shared participant pool rather than
+#     booking a specific rink. All rink cards for the event in the same session show
+#     the same pool — member count, spaces remaining, and (when pool_member_joining
+#     = true) a participant list and join button. Rinks and pairings are allocated
+#     by the organiser on the day; the booking system is not involved in that
+#     allocation.
+#     When pool_booking = false all pool_* parameters below are ignored.
+#     Valid values: true, false
+#
+#   pool_member_joining
+#     Only meaningful when pool_booking = true.
+#     If true, members can join the event pool via the booking system. The detail
+#     panel shows the participant list, count, and a Join button.
+#     If false, the event is staff-managed only. The card and detail panel show the
+#     staff-supplied card text (line1/line2/line3) with no participant list and no
+#     Join button — identical behaviour to a match or other slot from the member's
+#     perspective.
+#     Changing this value to true for an existing type (e.g. friendly_match) enables
+#     system-based joining with no code changes — restart the application after editing.
+#     Valid values: true, false
+#
+#   pool_member_guests
+#     Only meaningful when pool_booking = true and pool_member_joining = true.
+#     If true, a member joining the pool may also sign up other named members in the
+#     same action (e.g. a couple arriving together for the singles ladder). Each added
+#     member is an independent participant who can leave on their own. Members only —
+#     visitors are not offered for pools (a pool has no booker to remove an orphan).
+#     The whole group is admitted together or not at all: if there is not enough room
+#     (free rinks, after the spare reserve) to seat everyone, nobody is added and the
+#     member is told how many spaces are free so they can add fewer.
+#     If false or omitted, joining adds only the caller (default).
+#     Valid values: true, false
+#
+#   pool_spare_rink_reserve
+#     Only meaningful when pool_booking = true and pool_member_joining = true.
+#     Minimum number of free rinks that must remain available in the session after
+#     a pool auto-allocation. The system will not auto-allocate a spare rink if doing
+#     so would leave fewer than this number of free rinks remaining.
+#     If the pool is at capacity and this reserve condition cannot be met, joining is
+#     denied: "Sorry, this event is full."
+#     Set to 0 to allow allocation of all available free rinks.
+#     This reflects current club practice of reserving rinks for other bookings.
+#     Valid values: integer >= 0
+
+
+[[booking_types]]
+key = "competition"
+display_name = "Competition"
+display_name_card_line1 = "Competition"  # Not used - line1_source = category
+background_colour = "#2a63b8"
+border_colour = "#17407c"
+text_colour = "white"
+staff_only = false
+max_players = 4
+has_owner = true
+owner_can_close = false
+joining_allowed = false
+member_create_allowed = true
+member_create_only_when_full = false
+partner_entry = "required"          # Anyone named is validated as an active member; a booking with
+                                    # fewer partners than the team size is accepted — see the note above
+provisional_allowed = true
+can_trigger_reallocation = true     # Competition bookings may trigger rink reallocation
+reallocation_allowed = false        # Competition slots are not subject to reallocation
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = true
+notify_participant_on_cancel = true
+line1_source = "category"           # e.g. "National", "County", "Club", "Friendly"
+line2_source = "format"             # e.g. "Mens Singles", "O60 Mens Triples"
+line3_source = "booker_name"
+line1_style = ""                    # line1 is already bold via CSS
+line2_style = "bold"                # format shown bold to match category weight
+line3_style = ""
+line1_size = ""                     # uses CSS default (13px)
+line2_size = "13px"                 # match line1 size since both are bold
+line3_size = ""                     # uses CSS default (12px)
+booking_horizon_days = 0            # Uses default_booking_horizon_days from club_settings.toml
+double_session_allowed = true       # Competition games may span two sessions
+member_sets_max_players = false
+pool_booking = false
+pool_member_joining = false         # Not applicable — not a pool type
+pool_spare_rink_reserve = 0         # Not applicable — not a pool type
+
+[[booking_types]]
+key = "match"
+display_name = "Club Match"
+display_name_card_line1 = "Club Match"  # Not used - line1_source = text
+background_colour = "#bf1616"
+border_colour = "#7a0d0d"
+text_colour = "white"
+staff_only = true
+max_players = 0                     # No fixed cap - team size varies by match format
+has_owner = true
+owner_can_close = false
+joining_allowed = false
+member_create_allowed = false       # staff_only = true — members cannot create match slots
+member_create_only_when_full = false
+partner_entry = "none"              # Team selection is managed outside the system by the team captain
+provisional_allowed = false
+can_trigger_reallocation = true     # Match bookings may trigger rink reallocation
+reallocation_allowed = false        # Match slots are not subject to reallocation
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = false
+notify_participant_on_cancel = false
+line1_source = "text"              # From text1 CSV column e.g. "Mens County"
+line2_source = "text"              # From text2 CSV column e.g. "Mason Trophy"
+line3_source = "text"              # From text3 CSV column e.g. "Banister Park"
+line1_style = ""                   # line1 is already bold via CSS
+line2_style = "bold"               # event/competition name shown bold to match line1 weight
+line3_style = ""
+line1_size = ""                    # uses CSS default (13px)
+line2_size = "13px"                # match line1 size since both are bold
+line3_size = ""                    # uses CSS default (12px)
+booking_horizon_days = 0           # Admin has no horizon limit regardless of this value
+double_session_allowed = false
+member_sets_max_players = false
+pool_booking = false
+pool_member_joining = false         # Not applicable — not a pool type
+pool_spare_rink_reserve = 0         # Not applicable — not a pool type
+
+[[booking_types]]
+key = "league"
+display_name = "League"
+display_name_card_line1 = "League"  # Not used - line1_source = text
+background_colour = "#66ffff"
+border_colour = "#2aa8a8"
+text_colour = "black"
+staff_only = true
+max_players = 0
+has_owner = true
+owner_can_close = false
+joining_allowed = false
+member_create_allowed = false       # staff_only = true — members cannot create league slots
+member_create_only_when_full = false
+partner_entry = "none"
+provisional_allowed = false
+can_trigger_reallocation = true     # League batch uploads may trigger rink reallocation
+reallocation_allowed = true         # League slots may be reallocated to free a rink
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = false
+notify_participant_on_cancel = false
+line1_source = "text"              # League name e.g. "Mens Triples" — derived at upload
+line2_source = "text"              # Home pairing e.g. "Jackmen" — derived at upload
+line3_source = "text"              # Away pairing e.g. "Down Line" — derived at upload
+line1_style = "italic"
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 0
+double_session_allowed = false
+member_sets_max_players = false
+pool_booking = false
+pool_member_joining = false         # Not applicable — not a pool type
+pool_spare_rink_reserve = 0         # Not applicable — not a pool type
+
+[[booking_types]]
+key = "mixed_drive"
+display_name = "Mixed Drive"
+display_name_card_line1 = "Mixed Drive"
+background_colour = "#f0968a"
+border_colour = "#b05548"
+text_colour = "black"
+staff_only = true
+max_players = 8                     # Per-rink cap. Total pool capacity = max_players × allocated rinks.
+                                    # Adjust to reflect actual Mixed Drive player numbers
+has_owner = true
+owner_can_close = false
+joining_allowed = false             # Not applicable for pool types — use pool_member_joining
+member_create_allowed = false       # staff_only = true — pool slots always created via batch upload
+member_create_only_when_full = false
+partner_entry = "none"
+provisional_allowed = false
+can_trigger_reallocation = false    # Mixed Drive slots do not trigger reallocation
+reallocation_allowed = true         # Mixed Drive slots may be reallocated to free a rink
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = false  # Set to true when pool_member_joining = true
+notify_participant_on_cancel = false   # Set to true when pool_member_joining = true
+line1_source = "text"               # From text1 CSV column e.g. "Club Night"
+line2_source = "none"               # Change to "pool_count" when pool_member_joining = true
+line3_source = "none"
+line1_style = ""
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 0
+double_session_allowed = false
+member_sets_max_players = false
+pool_booking = true
+pool_member_joining = false         # Members do not join Mixed Drive via the system at present.
+                                    # Change to true when the club is ready to use system-based joining.
+                                    # Also update line2_source, notify_participant_on_booking, and
+                                    # notify_participant_on_cancel above when making that change.
+pool_member_guests = false          # Guest sign-up deliberately off (needs its own review for drives).
+pool_spare_rink_reserve = 2         # Do not auto-allocate if fewer than 2 free rinks would remain.
+                                    # Not evaluated while pool_member_joining = false.
+
+[[booking_types]]
+key = "friendly_match"
+display_name = "Friendly Match"
+display_name_card_line1 = "Friendly"  # Not used - line1_source = text
+background_colour = "#f5b8cd"
+border_colour = "#b86a86"
+text_colour = "black"
+staff_only = true
+max_players = 8                     # Per-rink cap. Total pool capacity = max_players × allocated rinks.
+                                    # Adjust to reflect actual Friendly Match team sizes
+has_owner = true
+owner_can_close = false
+joining_allowed = false             # Not applicable for pool types — use pool_member_joining
+member_create_allowed = false       # staff_only = true — pool slots always created via batch upload
+member_create_only_when_full = false
+partner_entry = "none"
+provisional_allowed = false
+can_trigger_reallocation = true     # Friendly Match bookings may trigger rink reallocation
+reallocation_allowed = false        # Friendly Match slots are not subject to reallocation
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = false  # Set to true when pool_member_joining = true
+notify_participant_on_cancel = false   # Set to true when pool_member_joining = true
+line1_source = "text"              # From text1 CSV column e.g. "Friendly" or visiting club name
+line2_source = "text"              # From text2 CSV column — optional e.g. match format
+                                   # Change to "pool_count" when pool_member_joining = true
+line3_source = "text"
+line1_style = ""
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 0
+double_session_allowed = false
+member_sets_max_players = false
+pool_booking = true
+pool_member_joining = false         # Members do not join Friendly Match via the system at present.
+                                    # Selection is managed via the club noticeboard.
+                                    # Change to true when the club is ready to use system-based joining
+                                    # (a waiting list feature is also required before making this change
+                                    # — see Section 16 of the requirements document).
+                                    # Also update line2_source, notify_participant_on_booking, and
+                                    # notify_participant_on_cancel above when making that change.
+pool_member_guests = false          # Guest sign-up deliberately off (needs its own review for matches).
+pool_spare_rink_reserve = 2         # Do not auto-allocate if fewer than 2 free rinks would remain.
+                                    # Not evaluated while pool_member_joining = false.
+
+[[booking_types]]
+key = "other"
+display_name = "Other"
+display_name_card_line1 = "Other"   # Not used - line1_source = text
+background_colour = "#178050"
+border_colour = "#0c4d31"
+text_colour = "white"
+staff_only = true
+max_players = 0
+has_owner = true
+owner_can_close = false
+joining_allowed = false
+member_create_allowed = false       # staff_only = true — members cannot create other slots
+member_create_only_when_full = false
+partner_entry = "none"
+provisional_allowed = false
+can_trigger_reallocation = true     # Other slots may trigger reallocation
+reallocation_allowed = false        # Other slots are not subject to reallocation
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = false
+notify_participant_on_cancel = false
+line1_source = "text"              # From text1 CSV column e.g. "Coaching Session"
+line2_source = "text"              # From text2 CSV column — optional
+line3_source = "text"              # From text3 CSV column — optional
+line1_style = ""
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 0
+double_session_allowed = false
+member_sets_max_players = false
+pool_booking = false
+pool_member_joining = false         # Not applicable — not a pool type
+pool_spare_rink_reserve = 0         # Not applicable — not a pool type
+
+[[booking_types]]
+key = "ladder"
+display_name = "Ladder"
+display_name_card_line1 = "Singles Ladder"
+background_colour = "#f0b45c"
+border_colour = "#b57a1e"
+text_colour = "black"
+staff_only = true                   # Pool slots are always created by staff via batch upload.
+                                    # Members join the pool — they do not create rink slots.
+max_players = 4                     # Per-rink cap — confirmed as current club standard.
+                                    # Total pool capacity = max_players × allocated rinks.
+has_owner = false                   # No owner — all participants have equal standing
+owner_can_close = false             # Not applicable — no owner
+joining_allowed = false             # Not applicable for pool types — use pool_member_joining
+member_create_allowed = false       # Pool slots always created via batch upload
+member_create_only_when_full = false
+partner_entry = "none"              # Players join individually — no partner entry
+provisional_allowed = false
+can_trigger_reallocation = false    # Ladder slots do not trigger reallocation
+reallocation_allowed = true         # Ladder slots *are* subject to reallocation
+notify_owner_on_join = false        # Not applicable — no owner
+notify_owner_on_leave = false       # Not applicable — no owner
+notify_participant_on_booking = true
+notify_participant_on_cancel = false
+line1_source = "type_name"          # Always shows "Singles Ladder"
+line2_source = "pool_count"         # Shows "N joined / M places"
+line3_source = "none"
+line1_style = ""
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 7
+double_session_allowed = false
+member_sets_max_players = false
+hour_choice = "first_second"       # Joiners pick 2 games, 1 game in hour 1 or 1 game in hour 2
+pool_booking = true
+pool_member_joining = true          # Members join the Ladder pool via the booking system
+pool_member_guests = false          # Off: each joiner chooses their own games (hour_choice), and
+                                    # a member signing up someone else cannot know that choice.
+pool_spare_rink_reserve = 2         # Do not auto-allocate if fewer than 2 free rinks would remain
+
+[[booking_types]]
+key = "rollup"
+display_name = "Roll-up"
+display_name_card_line1 = "Roll-up"
+background_colour = "#f5e6a0"
+border_colour = "#c0a83c"
+text_colour = "black"
+staff_only = false
+max_players = 0                     # Cap set per slot by the member at booking time (2–8, required).
+                                    # Stored on the slot record, not here. Lowering it below
+                                    # [rollup] reduction_baseline draws on the session's
+                                    # reduction budget — see club_settings.toml.
+has_owner = true
+owner_can_close = true              # Owner can manually close the slot to prevent further joining
+joining_allowed = true
+member_create_allowed = true
+member_create_only_when_full = false
+partner_entry = "optional"
+provisional_allowed = false
+can_trigger_reallocation = false    # Rollup bookings do not trigger reallocation
+reallocation_allowed = false        # Rollup slots are not subject to reallocation
+notify_owner_on_join = true
+notify_owner_on_leave = true
+notify_participant_on_booking = true
+notify_participant_on_cancel = true
+line1_source = "type_name"
+line2_source = "booker_name"
+line3_source = "none"
+line1_style = ""
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 7            # Rollup horizon limited to 7 days. Check is by calendar date —
+                                    # a booking made on a Friday may target any session up to and
+                                    # including the following Friday, but not Saturday or later.
+double_session_allowed = false
+member_sets_max_players = true      # Member chooses cap (2–8) at booking time; stored on slot record
+hour_choice = "one_hour"           # A player may be marked "1 hour only" (half fee), hour 1 or hour 2
+pool_booking = false
+pool_member_joining = false         # Not applicable — not a pool type
+pool_spare_rink_reserve = 0         # Not applicable — not a pool type
+
+[[booking_types]]
+key = "reserved"
+display_name = "Reserved"
+display_name_card_line1 = "Reserved"
+background_colour = "#f2d873"
+border_colour = "#c0a13a"
+text_colour = "black"
+staff_only = false
+max_players = 0                     # No TYPE cap. A Reserved booking is capped by what the
+                                    # rink physically holds, so the cap is rink_capacity from
+                                    # club_settings.toml, snapshotted onto the slot when it is
+                                    # created. Deliberately not repeated as a number here:
+                                    # two places to write "8" is two places to disagree, and a
+                                    # club adopting this could set rink_capacity = 6 and leave
+                                    # this at 8, putting eight players on a six-player rink.
+has_owner = true
+owner_can_close = false
+joining_allowed = false             # Closed from the outset — other members cannot join
+member_create_allowed = false       # Withdrawn Sep 2026: a roll-up under the reduction budget
+                                    # ([rollup] in club_settings.toml) replaces it. Nobody can
+                                    # create one — staff proxy bookings go through the member
+                                    # create route, and staff hold rinks with Book Other or
+                                    # Close Rink. Existing Reserved bookings keep working — edit
+                                    # and cancel go by the snapshot on the slot, not this flag.
+member_create_only_when_full = false
+partner_entry = "optional"          # Booker may name partners or use informal shorthand e.g. "+2"
+provisional_allowed = false
+can_trigger_reallocation = false    # Reserved bookings do not trigger reallocation
+reallocation_allowed = false        # Reserved slots are not subject to reallocation
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = true
+notify_participant_on_cancel = true
+line1_source = "type_name"
+line2_source = "booker_name"
+line3_source = "booking_note"       # Optional note entered by booker e.g. "Rescheduled League"
+line1_style = ""
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 7
+double_session_allowed = false
+member_sets_max_players = false
+pool_booking = false
+pool_member_joining = false         # Not applicable — not a pool type
+pool_spare_rink_reserve = 0         # Not applicable — not a pool type
+
+[[booking_types]]
+key = "closed"
+display_name = "Closed"
+display_name_card_line1 = "Closed"
+background_colour = "#9c9c9c"
+border_colour = "#6e6e6e"
+text_colour = "black"
+staff_only = true
+max_players = 0
+has_owner = true
+owner_can_close = false
+joining_allowed = false
+member_create_allowed = false       # staff_only = true — members cannot create closed slots
+member_create_only_when_full = false
+partner_entry = "none"
+provisional_allowed = false
+can_trigger_reallocation = false    # Closed slots do not trigger reallocation
+reallocation_allowed = false        # Closed slots are not subject to reallocation
+notify_owner_on_join = false
+notify_owner_on_leave = false
+notify_participant_on_booking = false
+notify_participant_on_cancel = false
+line1_source = "type_name"          # Always shows "Closed"
+line2_source = "none"
+line3_source = "none"
+line1_style = ""
+line2_style = ""
+line3_style = ""
+line1_size = ""
+line2_size = ""
+line3_size = ""
+booking_horizon_days = 0
+double_session_allowed = false
+member_sets_max_players = false
+pool_booking = false
+pool_member_joining = false         # Not applicable — not a pool type
+pool_spare_rink_reserve = 0         # Not applicable — not a pool type

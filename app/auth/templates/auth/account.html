@@ -1,0 +1,93 @@
+{% extends "auth/base.html" %}
+
+{% block title %}Account Settings — {{ club_short_name }} Rink Booking{% endblock %}
+{% block heading %}Account settings{% endblock %}
+
+{% block content %}
+
+<h3 style="margin-top: 0;">Kiosk PIN</h3>
+
+{% if member.kiosk_pin_hash %}
+<p>Your kiosk PIN is set. You will be asked for it after entering your membership card number at the club screen.</p>
+
+<form method="post" style="margin-bottom: 1.5rem;">
+  <input type="hidden" name="action" value="remove_pin">
+  <button type="submit">Remove PIN</button>
+</form>
+
+<p style="font-weight: bold; margin-bottom: .5rem;">Change PIN</p>
+<form method="post" style="margin-top: .5rem;">
+  <input type="hidden" name="action" value="set_pin">
+  <label for="pin_c">New PIN <small>(6 digits)</small></label>
+  <input type="text" id="pin_c" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <label for="confirm_pin_c">Confirm new PIN</label>
+  <input type="text" id="confirm_pin_c" name="confirm_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <button type="submit">Change PIN</button>
+</form>
+
+{% else %}
+<p>No kiosk PIN set. Anyone with your membership card number can make bookings at the club screen.
+   Setting a PIN adds an extra layer of protection.</p>
+
+<form method="post">
+  <input type="hidden" name="action" value="set_pin">
+  <label for="pin">PIN <small>(6 digits)</small></label>
+  <input type="text" id="pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <label for="confirm_pin">Confirm PIN</label>
+  <input type="text" id="confirm_pin" name="confirm_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <button type="submit">Set PIN</button>
+</form>
+{% endif %}
+
+{% if steward %}
+<hr style="margin: 2rem 0;">
+
+<h3>Steward PIN</h3>
+<p>Used to elevate your account to staff privileges at a member's screen.</p>
+<form method="post">
+  <input type="hidden" name="action" value="change_steward_pin">
+  <label for="current_steward_pin">Current PIN</label>
+  <input type="password" id="current_steward_pin" name="current_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <label for="new_steward_pin">New PIN <small>(6 digits)</small></label>
+  <input type="text" id="new_steward_pin" name="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <label for="confirm_steward_pin">Confirm new PIN</label>
+  <input type="text" id="confirm_steward_pin" name="confirm_pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off">
+  <button type="submit">Change steward PIN</button>
+</form>
+{% endif %}
+
+<hr style="margin: 2rem 0;">
+
+<h3>Change password</h3>
+<form method="post">
+  <input type="hidden" name="action" value="change_password">
+  <label for="current_password">Current password</label>
+  <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+  <label for="password">New password <small>(at least 8 characters)</small></label>
+  <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password">
+  <label for="confirm_password">Confirm new password</label>
+  <input type="password" id="confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password">
+  <label style="font-weight:normal; margin-top:.4rem;">
+    <input type="checkbox" id="show-change-password"> Show passwords
+  </label>
+  <button type="submit">Change password</button>
+</form>
+
+<script>
+(function () {
+  var cb = document.getElementById('show-change-password');
+  if (!cb) return;
+  var fields = ['current_password', 'password', 'confirm_password']
+    .map(function (id) { return document.getElementById(id); });
+  cb.addEventListener('change', function () {
+    var t = cb.checked ? 'text' : 'password';
+    fields.forEach(function (f) { if (f) f.type = t; });
+  });
+}());
+</script>
+
+<div class="links">
+  <a href="{{ url_for('main.index') }}">← Back to booking grid</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,14 @@
+{# Practice-instance banner. Renders only when DEMO_MODE = true in secrets.toml.
+
+   A practice instance is otherwise indistinguishable from the live site — same login,
+   same kiosk, same grid — so this banner and the header recolour are the only things
+   stopping a member believing a practice booking is real. Self-contained styling: it
+   must render correctly even if Bootstrap fails to load. #}
+{% if demo_mode %}
+<div style="flex:0 0 auto; background:#b8541a; color:#fff; text-align:center;
+            font-weight:700; letter-spacing:.05em; padding:5px 8px;
+            font-size:clamp(12px, 1.6vw, 16px); line-height:1.25;
+            font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;">
+  PRACTICE DEMO — bookings made here are not real
+</div>
+{% endif %}

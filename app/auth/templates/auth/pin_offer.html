@@ -1,0 +1,16 @@
+{% extends "auth/base.html" %}
+
+{% block title %}Kiosk PIN — {{ club_short_name }} Rink Booking{% endblock %}
+{% block heading %}Set a kiosk PIN?{% endblock %}
+
+{% block content %}
+<p>Would you also like to set a PIN for use at the club kiosk?</p>
+<p>This prevents anyone else making bookings in your name at the club screen.
+   You can set or change this at any time in your account settings.</p>
+
+<form method="post">
+  <button type="submit" name="choice" value="set">Yes, set a PIN</button>
+  &nbsp;
+  <button type="submit" name="choice" value="skip">Skip for now</button>
+</form>
+{% endblock %}

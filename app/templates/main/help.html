@@ -1,0 +1,104 @@
+{% extends "main/help_base.html" %}
+{% block title %}Quick guide &middot; {{ club_short_name }} Rink Booking{% endblock %}
+
+{% block content %}
+<h1>Booking a rink — quick guide</h1>
+<p>You will find our booking system on your phone, tablet or computer. Follow the link from our
+   website. You can also use the club Kiosk, a touch screen at the Steward's desk.</p>
+
+<h2>Finding your way around</h2>
+<div class="hp-card">
+  <ul>
+    <li>The main part of the screen shows a <strong>grid</strong> of all the rinks available to book on one day.</li>
+    <li>On small screens (mobile phone) move the grid around with your finger.</li>
+    <li>Tap a date to select any day.</li>
+    <li>For dates further ahead use the <span class="hp-btn">&#128197;</span> calendar to jump to any date.</li>
+    <li>Each cell is one session on one rink. <strong>Coloured cells are already booked.</strong> Find a
+        free cell and tap one to book — see below.</li>
+    <li>Buttons on the top line take you to your existing <span class="hp-btn">Bookings</span>,
+        <span class="hp-btn">Account</span> and <span class="hp-btn">Help</span>. On a small screen tap the
+        <span class="hp-btn">&#9776;</span> hamburger menu to reveal them. Exit
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="#555" style="vertical-align:-3px;"
+             aria-hidden="true"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5-5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+        logs you out.</li>
+  </ul>
+</div>
+
+<h2>Making a booking</h2>
+<div class="hp-card">
+  <ol>
+    <li>Tap a <strong>free cell</strong> for the rink and session you want.</li>
+    <li>Choose the booking type:
+      <ul>
+        <li><strong>Roll-up</strong> — an informal session others can join.</li>
+        <li><strong>Competition</strong> — a Club, County or National competition match.</li>
+      </ul>
+    </li>
+    <li>You should name your partners by finding them using the <strong>Search</strong> box — just start
+        typing any part of their name and the system will find them. Tap the correct name to put them
+        into the list of players. If we have their email address they will get an email confirmation.</li>
+  </ol>
+</div>
+<div class="hp-tip"><strong class="hp-tip-label">Playing a roll-up for just one hour?</strong> We charge
+    half the rink fee for a single hour of the two-hour session. When you book, type
+    <strong>1&nbsp;hour</strong> in the <strong>Note</strong> box so the steward knows.</div>
+
+<h2>Competition bookings</h2>
+<div class="hp-card">
+  <ol>
+    <li>First you need to pick the <strong>category</strong> and <strong>format</strong>, then select any
+        partners. Your booking remains provisional until you name all partners.</li>
+    <li>It is recommended to also name your <strong>opponents</strong> (or they could do this themselves).
+        This helps because they will receive an email.</li>
+    <li>Ticking <strong>Double Session</strong> will book both sessions at once.</li>
+    <li>Select <strong>Provisional</strong> if you intend to book other provisional slots. But even if you
+        forget, the system will notice bookings for the same match and mark all of them as provisional.
+        You will need to confirm one later, then the system will automatically cancel the other bookings.</li>
+    <li>Finally tap <span class="hp-btn">Book</span>. You, your partners (and opponents if named) will get
+        a confirmation email.</li>
+  </ol>
+</div>
+<div class="hp-tip"><strong class="hp-tip-label">Tip:</strong> Use the <strong>Copy</strong> facility to save typing and avoid errors.</div>
+
+<h2>Joining existing bookings</h2>
+<div class="hp-card">
+  <ul>
+    <li><strong>Roll-up:</strong> tap a booked Roll-up card and choose <strong>Join</strong>. You can bring
+        others along — search for members, or add a visitor — up to the number of places. Leave the same way.
+        If you are only staying for the hour, just tell the steward when you pay.</li>
+    <li><strong>Singles Ladder:</strong> tap a Ladder card and <strong>Join the ladder pool</strong>. Each
+        member joins for themselves and chooses their own games. Matchups and rinks are decided on the day, and
+        a new rink may open automatically if the ladder is oversubscribed, space permitting.</li>
+    <li>We aren't currently taking bookings for mixed drives, just turn up as usual.</li>
+  </ul>
+</div>
+<div class="hp-tip"><strong class="hp-tip-label">Organiser of a roll-up?</strong> If you can no longer play,
+    open your roll-up and choose <strong>Leave roll-up</strong> — hand it over to someone who has joined, or
+    cancel it.</div>
+
+<h2>Your bookings</h2>
+<div class="hp-card">
+  <ul>
+    <li>Tap <span class="hp-btn">Bookings</span> in the header to see everything you're part of, soonest first.</li>
+    <li>Colour codes show if it's your booking, or you are a partner, or an opponent.</li>
+    <li>Tapping any entry immediately takes you to the grid where you can <strong>edit</strong> or <strong>cancel</strong>.</li>
+  </ul>
+</div>
+
+<h2>Your account</h2>
+<div class="hp-card">
+  <ul>
+    <li>Tap <span class="hp-btn">Account</span> to <strong>change your password</strong> or set a
+        <strong>Kiosk PIN</strong> (used to validate yourself on the club's touch screen).</li>
+  </ul>
+</div>
+
+<h2>Using the Club Kiosk</h2>
+<div class="hp-card">
+  <ul>
+    <li>The Kiosk shows the grid for browsing or booking. To book, tap a cell and identify yourself with
+        your <strong>card number</strong> (and PIN if you have set one).</li>
+    <li>You are logged out automatically after booking, so the next person starts fresh.</li>
+  </ul>
+</div>
+{% endblock %}

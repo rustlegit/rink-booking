@@ -1,0 +1,60 @@
+#!/bin/sh
+#
+# Refuse a push that would DESTROY history on main.
+#
+# GitHub will not enforce branch protection on a private repository without a
+# paid Team plan (checked 13 Aug 2026), so the guard lives here instead — on the
+# machine where the mistake would actually be made. Two things are blocked:
+#
+#   * deleting main
+#   * any push that would drop commits already on the remote's main
+#     (a force-push after a bad rebase or reset, which is the real risk)
+#
+# An ordinary push, including a fast-forward after a merge, is untouched.
+#
+# INSTALL (per clone — git does not track .git/hooks):
+#     cp tools/git-hooks/pre-push .git/hooks/pre-push
+#     chmod +x .git/hooks/pre-push
+#
+# ESCAPE HATCH: git push --no-verify   (skips every pre-push hook)
+#
+# git feeds us one line per ref being pushed:
+#     <local ref> <local sha> <remote ref> <remote sha>
+# A deletion sends an all-zero local sha; a brand-new branch an all-zero remote.
+
+ZERO=0000000000000000000000000000000000000000
+PROTECTED=refs/heads/main
+
+while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA
+do
+    [ "$REMOTE_REF" = "$PROTECTED" ] || continue
+
+    if [ "$LOCAL_SHA" = "$ZERO" ]; then
+        echo "pre-push: refusing to DELETE main." >&2
+        echo "          If you really mean it: git push --no-verify" >&2
+        exit 1
+    fi
+
+    # A new branch on the remote can't drop anything.
+    [ "$REMOTE_SHA" = "$ZERO" ] && continue
+
+    # The remote's tip must be an ancestor of what we are pushing. If we cannot
+    # see that commit, we cannot judge it — and not being able to see it is
+    # itself the dangerous case, so say so rather than waving it through.
+    if ! git cat-file -e "${REMOTE_SHA}^{commit}" 2>/dev/null; then
+        echo "pre-push: cannot check main — this clone does not have the remote's" >&2
+        echo "          current commit ${REMOTE_SHA}. Run: git fetch" >&2
+        exit 1
+    fi
+
+    LOST=$(git rev-list --count "$REMOTE_SHA" "^$LOCAL_SHA")
+    if [ "$LOST" -gt 0 ]; then
+        echo "pre-push: refusing — this would drop $LOST commit(s) already on main:" >&2
+        git log --oneline --max-count=10 "$REMOTE_SHA" "^$LOCAL_SHA" >&2
+        echo "          Nothing has been pushed. If this is deliberate:" >&2
+        echo "          git push --no-verify" >&2
+        exit 1
+    fi
+done
+
+exit 0

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Stewards Daily Sheet {{ sheet_date.strftime('%d %B %Y') }}</title>
+
+  {#
+    ─────────────────────────────────────────────────────────────────────────
+    CLUB-SPECIFIC PRINTED FORM
+
+    This sheet is the steward's paper till/cash-reconciliation form and its
+    layout is specific to Palmerston Indoor Bowls Club — the footer rows
+    (Other Income / Total / Z Report / Steward Name) reflect this club's
+    end-of-day workflow.
+
+    There is no general way to express an arbitrary printed form in TOML, so
+    THIS TEMPLATE is the customization point. Another club adopting the system
+    edits the table and footer rows below to match their own sheet; the route
+    in app/staff/routes.py (daily_sheet) just supplies the booking data.
+
+    The on-screen view deliberately renders in the same A4 layout as the
+    printout so what the steward sees is what prints. The page auto-opens the
+    browser print dialog on load.
+    ─────────────────────────────────────────────────────────────────────────
+  #}
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #e9ecef;
+    }
+
+    /* ── Sheet page ──────────────────────────────────────────────────
+       On screen each page is drawn as an A4 portrait sheet (186mm content
+       width inside 12mm margins) on a grey backdrop, so the steward sees
+       exactly what will print. */
+    .sheet-page {
+      width: 186mm;
+      margin: 8mm auto;
+      padding: 0;
+      background: #fff;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.25);
+    }
+
+    .sheet-date {
+      text-align: center;
+      font-size: 13pt;
+      font-weight: bold;
+      height: 8mm;
+      line-height: 8mm;
+      margin: 0;
+    }
+
+    /* ── Table ───────────────────────────────────────────────────────
+       Row heights are fixed (in mm) rather than auto so the sheet always
+       fits one A4 page and never spills a row onto a second page.
+
+       date 8 + thead 7 + (8 rink × 24) + Other 28 + Total 7 + Z 7
+       + Steward 7 = 256mm of rows, plus ~3mm of collapsed borders
+       ≈ 259mm. The A4 content area is 297 − 24 = 273mm, leaving ~14mm slack.
+       Other Income is ~double the other footer rows (room to write); the
+       height for that came off the rink rows (26 → 24mm), which still fit. */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th, td {
+      border: 1px solid #000;
+      padding: 2px 4px;
+      vertical-align: top;
+      overflow: hidden;
+    }
+
+    .col-rink    { width: 10%; }
+    .col-content { width: 24%; }
+    .col-fee     { width: 6%; border-left: 1px dashed #999; }
+
+    thead tr         { height: 7mm; }
+    tr.rink-row      { height: 24mm; }
+    tr.footer-row    { height: 28mm; }   /* Other Income — room to write */
+    tr.footer-row-sm { height: 7mm; }    /* Total, Z Report, Steward Name */
+
+    .session-hdr {
+      text-align: center;
+      font-weight: bold;
+      font-size: 10pt;
+      padding: 4px;
+    }
+
+    .rink-label {
+      font-weight: bold;
+      font-size: 10pt;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .booking-cell {
+      font-size: 9pt;
+      line-height: 1.3;
+    }
+    /* A table row grows to fit its cell, whatever the row's height and the
+       cell's overflow say, and a grown row pushes the footer onto a second
+       page. The box holds a cell's content to the rink row's 24mm, less the
+       cell padding; anything below that is cut off. */
+    .booking-cell .cell-box { max-height: 22.5mm; overflow: hidden; }
+    /* Fixture text (batch and league lines): one line each, cut with an
+       ellipsis, as on the grid. */
+    .booking-cell .one-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .booking-cell .bt-name   { font-weight: bold; font-size: 10pt; letter-spacing: 0.02em; text-align: center; }
+    .booking-cell .continuation  { font-size: 8pt; font-style: italic; }
+    .booking-cell .note-flag { font-size: 8pt; font-weight: bold; text-align: center; }
+    .booking-cell .bt-small  { font-size: 8pt; text-align: center; }
+    .booking-cell .bt-spacer { height: 2.5mm; }
+
+    /* Player name list (rollup / reserved): one name per line, or two columns
+       once there are more than 4 (more than that won't fit one-per-line in the
+       rink row). Each name stays on one line and is truncated with an ellipsis
+       if it is too long for its column. */
+    .booking-cell .names-block { font-size: 9pt; line-height: 1.25; }
+    .booking-cell .names-block.two-col { column-count: 2; column-gap: 3mm; }
+    /* Pool events (Ladder, Mixed Drive, Friendly Match) print a totals line
+       above the names, so the list has ~4mm less of the 24mm row to live in.
+       A full Mixed Drive rink is 8 names, which only fits below 9pt. */
+    .booking-cell .names-block.compact { font-size: 7.5pt; line-height: 1.15; }
+    .booking-cell .name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      break-inside: avoid;
+    }
+    /* A one-hour roll-up player, 'J Smith(h1)'. The mark is what the steward
+       takes the fee from, so when the name is too long for its column the name
+       is what gets shortened and the mark stays whole. */
+    .booking-cell .name.marked { display: flex; }
+    .booking-cell .name.marked .nm { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .booking-cell .name.marked .mk { flex-shrink: 0; }
+
+    /* Footer rows */
+    .footer-row td, .footer-row-sm td { vertical-align: middle; }
+    .footer-label {
+      font-weight: bold;
+      font-size: 9pt;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    /* ── Print ───────────────────────────────────────────────────────
+       Strip the screen chrome (grey backdrop, page shadow, margins) so the
+       printed sheet uses the full A4 page set by @page. */
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #fff; }
+      .sheet-page {
+        width: auto;
+        margin: 0;
+        box-shadow: none;
+      }
+      .page-break { page-break-after: always; }
+      /* Don't repeat the session-time header if the table ever does break */
+      thead { display: table-row-group; }
+    }
+  </style>
+</head>
+<body>
+
+  {%- macro render_cell(cell) %}
+    {%- for text, kind in cell.lines %}
+      {%- if kind == "head" %}
+        <div class="bt-name">{{ text }}</div>
+      {%- elif kind == "fixture_head" %}
+        <div class="bt-name one-line">{{ text }}</div>
+      {%- elif kind == "fixture_detail" %}
+        <div class="bt-detail one-line">{{ text }}</div>
+      {%- elif kind in ("names", "names_compact", "names_compact_cols") %}
+        {#- text is a list of names: one per line up to 4, two columns at 5+;
+            names_compact_cols is in two columns whatever its length #}
+        <div class="names-block{% if kind != 'names' %} compact{% endif %}{% if text|length > 4 or kind == 'names_compact_cols' %} two-col{% endif %}">
+          {%- for n in text %}
+            {%- if n[-4:] in ("(1h)", "(h1)", "(h2)") %}<div class="name marked"><span class="nm">{{ n[:-4] }}</span><span class="mk">{{ n[-4:] }}</span></div>
+            {%- else %}<div class="name">{{ n }}</div>{%- endif %}
+          {%- endfor %}
+        </div>
+      {%- elif kind == "small" %}
+        <div class="bt-small">{{ text }}</div>
+      {%- elif kind == "note" %}
+        <div class="note-flag">{{ text }}</div>
+      {%- elif kind == "continuation" %}
+        <div class="continuation">{{ text }}</div>
+      {%- elif kind == "spacer" %}
+        <div class="bt-spacer"></div>
+      {%- else %}
+        <div class="bt-detail">{{ text }}</div>
+      {%- endif %}
+    {%- endfor %}
+  {%- endmacro %}
+
+  {#- `page` is a fixed-length list of session times; a None entry is a blank
+      placeholder column that reserves width so all pages line up. #}
+  {%- macro render_table(page) %}
+    <table>
+      <colgroup>
+        <col class="col-rink">
+        {%- for st in page %}
+        <col class="col-content">
+        <col class="col-fee">
+        {%- endfor %}
+      </colgroup>
+      <thead>
+        <tr>
+          <th></th>
+          {%- for st in page %}
+          <th class="session-hdr" colspan="2">{% if st is not none and st != "late" %}{{ session_labels[st] }}{% endif %}</th>
+          {%- endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {%- for rink in rinks %}
+        <tr class="rink-row">
+          <td class="rink-label">RINK {{ rink.number }}</td>
+          {%- for st in page %}
+          <td class="booking-cell">{% if st == "late" %}{% if late_finish_rinks.get(rink.id) %}<div class="bt-name">{{ late_finish_rinks[rink.id] }}</div>{% endif %}{% elif st is not none %}<div class="cell-box">{{ render_cell(cells[(st, rink.id)]) }}</div>{% endif %}</td>
+          <td class="col-fee"></td>
+          {%- endfor %}
+        </tr>
+        {%- endfor %}
+        <tr class="footer-row">
+          <td class="footer-label">Other<br>Income</td>
+          {%- for _ in page %}<td></td><td class="col-fee"></td>{%- endfor %}
+        </tr>
+        <tr class="footer-row-sm">
+          <td class="footer-label">Total</td>
+          {%- for _ in page %}<td></td><td class="col-fee"></td>{%- endfor %}
+        </tr>
+        <tr class="footer-row-sm">
+          <td class="footer-label">Z Report</td>
+          {%- for _ in page %}<td></td><td class="col-fee"></td>{%- endfor %}
+        </tr>
+        <tr class="footer-row-sm">
+          <td class="footer-label">Steward<br>Name</td>
+          {%- for _ in page %}<td></td><td class="col-fee"></td>{%- endfor %}
+        </tr>
+      </tbody>
+    </table>
+  {%- endmacro %}
+
+  {%- for page in render_pages %}
+  <div class="sheet-page {% if not loop.last %}page-break{% endif %}">
+    <div class="sheet-date">{{ date_display }}</div>
+    {{ render_table(page) }}
+  </div>
+  {%- endfor %}
+
+  <script>
+    // This page is normally rendered inside a hidden iframe by the grid's
+    // "Print sheet" button. Open the print dialog as soon as it has rendered,
+    // then signal the parent on afterprint so it can remove the iframe.
+    //
+    // afterprint fires whether the steward printed or cancelled — either way
+    // they are done, so tearing down the frame is correct. If this page is ever
+    // opened standalone (its own tab), fall back to window.close().
+    (function () {
+      var framed = window.parent && window.parent !== window;
+      var done = false;
+
+      // Browsers take the suggested "Save as PDF" filename from the TOP page's
+      // document.title, not this iframe's. So temporarily set the parent's title
+      // to the friendly sheet name, then restore it on afterprint (by which time
+      // the filename has already been chosen). Same-origin, so this is allowed.
+      var printTitle = {{ ('Stewards Daily Sheet ' ~ sheet_date.strftime('%d %B %Y'))|tojson }};
+      var savedParentTitle = null;
+      function applyPrintTitle() {
+        if (!framed) return;
+        try {
+          savedParentTitle = window.parent.document.title;
+          window.parent.document.title = printTitle;
+        } catch (e) { /* cross-origin (shouldn't happen here): leave as-is */ }
+      }
+      function restoreParentTitle() {
+        if (framed && savedParentTitle !== null) {
+          try { window.parent.document.title = savedParentTitle; } catch (e) {}
+        }
+      }
+
+      function teardown() {
+        if (done) return;
+        done = true;
+        restoreParentTitle();
+        if (framed) {
+          window.parent.postMessage('daily-sheet-printed', window.location.origin);
+        } else {
+          window.close();
+        }
+      }
+      window.addEventListener('afterprint', teardown);
+      window.addEventListener('load', function () {
+        applyPrintTitle();
+        window.focus();
+        window.print();
+      });
+    })();
+  </script>
+
+</body>
+</html>

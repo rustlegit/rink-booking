@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ club_name }} — Panel Locked</title>
+  <link href="{{ url_for('static', filename='vendor/bootstrap/bootstrap.min.css') }}" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #1a1a2e;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    .lock-card {
+      background: white;
+      border-radius: 14px;
+      padding: 40px 44px;
+      max-width: 360px;
+      width: 92%;
+      box-shadow: 0 12px 48px rgba(0,0,0,0.4);
+      text-align: center;
+    }
+    .lock-icon {
+      color: #888;
+      margin-bottom: 16px;
+    }
+    .lock-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 4px;
+    }
+    .lock-sub {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 28px;
+    }
+    .lock-card input[name="pin"] {
+      font-size: 22px;
+      letter-spacing: 6px;
+      text-align: center;
+      border-radius: 8px;
+      border: 1px solid #ddd;
+      padding: 10px 14px;
+      width: 100%;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    .lock-card input[name="pin"]:focus {
+      border-color: #cc6699;
+      box-shadow: 0 0 0 3px rgba(204,102,153,0.15);
+    }
+    .lock-card button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      background: #cc6699;
+      color: white;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lock-card button:hover { background: #b85585; }
+    .lock-error {
+      color: #c0392b;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="lock-card">
+    <div class="lock-icon">
+      <svg viewBox="0 0 24 24" width="48" height="48" fill="#bbb">
+        <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+      </svg>
+    </div>
+    <div class="lock-title">Panel locked</div>
+    <div class="lock-sub">Enter admin PIN to resume</div>
+    {% if unlock_error %}
+      <div class="lock-error">{{ unlock_error }}</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('staff.unlock') }}" autocomplete="off">
+      {# Masked input: digits are never shown, and the browser renders one dot per
+         character typed, so the dot count reflects how many digits are entered.
+
+         There is deliberately no "Show PIN" reveal beside it. The panel is
+         unlocked in the office, on a screen other people are standing around,
+         and putting the admin PIN on screen in clear is exactly the exposure
+         the lock exists to prevent. The dot count is what a mistyped PIN
+         actually needs. #}
+      <input type="password" name="pin" inputmode="numeric" pattern="[0-9]{6}"
+             maxlength="6" autocomplete="off" autofocus>
+      <button type="submit">Unlock</button>
+    </form>
+  </div>
+</body>
+</html>

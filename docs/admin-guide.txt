@@ -1,0 +1,446 @@
+RINK BOOKING SYSTEM — ADMIN GUIDE
+=================================
+
+(Last updated 02-10-2026)
+
+This guide is for the club administrator — the person who loads the season's fixtures, keeps the membership list up to date and manages the stewards. Everything in it is done on the website, in the Staff Panel.
+
+
+WHAT IS IN THIS GUIDE
+---------------------
+
+- 1. Signing in and finding the admin areas.
+
+- 2. Batch management — loading fixtures.
+
+- 3. Member accounts — keeping the membership list current.
+
+- 4. Steward management.
+
+- 5. Competition types.
+
+- 6. Closed session maps.
+
+- 7. Things stewards do that you can do too.
+
+- 8. When to call the IT person.
+
+The admin can do everything a steward can do. Those tasks are in the Steward's Guide.
+
+
+
+1. SIGNING IN AND FINDING THE ADMIN AREAS
+=========================================
+
+  1. Go to the booking site and log in with the admin account.
+
+  2. Click "Staff panel" in the grid header.
+
+  3. The menu is down the left-hand side.
+
+  4. Read the "Last database backup" line on the page that opens. A backup is taken every night, so it is normally under 24 hours old. Tell the IT person if the line is red: that is a backup more than 27 hours old.
+
+The first two entries, Slot management and Booking record, are in the Steward's Guide.
+
+The last five are the admin's, and are greyed out for a steward:
+
+- Batch management — load and update fixtures.
+
+- Member accounts — update the membership list.
+
+- Steward management — add and remove stewards, set PINs.
+
+- Competition types — the competitions members can book.
+
+- Closed session maps — the sessions the club is normally closed for.
+
+The header bar is a different colour for the admin than for a steward.
+
+
+
+2. BATCH MANAGEMENT — LOADING FIXTURES
+======================================
+
+Fixtures are loaded in batches. A batch is a whole block of fixtures for one activity — a match competition, the Saturday mixed drive, the juniors, the ladder.
+
+All batches except the leagues are kept in workbooks the booking system makes. There is one workbook for each kind of booking: Club Matches, Friendly Matches, Other, Mixed Drive, Ladder and Closed. Each sheet in a workbook is one batch, and the sheet's name is the batch's name.
+
+The leagues are loaded from the CSV files the league system produces (2.5).
+
+Uploading shows a preview. Nothing is applied until you click "Confirm and apply".
+
+
+2.1 Change a workbook
+---------------------
+
+  1. Go to Batch management. You are on the Upload tab.
+
+  2. Under "Batch workbooks", click the workbook you want, for example "Club Matches". It downloads to your computer like any other download.
+
+  3. Open it in Excel or LibreOffice and make the changes (2.2).
+
+  4. Save it. In LibreOffice, choose "Use Excel 2007-365!" when it asks which format to keep.
+
+  5. Back in Batch management, click the box under "Batch workbooks", pick the workbook, and click "Upload and review". The preview appears.
+
+  6. Check the preview (2.3).
+
+  7. Click "Confirm and apply" to make the changes, or "Cancel" to discard them. A fixture the sheet removes or changes that a steward cancelled on the grid after the upload is left as it is; the message after confirming counts it as "already cancelled on the grid, skipped".
+
+DOWNLOAD A FRESH WORKBOOK EACH TIME. Every download is made from what the booking system holds at that moment, including what stewards have moved or cancelled on the grid. A workbook downloaded before the last upload of the same kind is refused; download a new one and make the changes in that. Once a workbook is uploaded, the copy on your computer can be deleted.
+
+
+2.2 What to change in a workbook
+--------------------------------
+
+Each row is one fixture on one or more rinks. Reading left to right:
+
+- Date — the date of the fixture. Every row needs one.
+
+- First Session — 1 is the first session of the day, 2 the second, and so on.
+
+- No of Sessions — 1 is a single, 2 a double.
+
+- 1 to 8 — one column per rink. Put 1 to book that rink and leave the others empty.
+
+- Category, Competition, Visitors — the three lines shown on the rink card, for example Mens County, Bramley Bowl, Loddon Vale. Mixed Drive has Category only. Ladder and Closed have none: their cards always say "Singles Ladder" and "Closed".
+
+- Start Time, On calendar — Club Matches, Friendly Matches and Other only. Put Yes in On calendar to list the fixture on the Calendar page of the club website. Start Time is the time the calendar shows, for example 10:00. Leave it empty to show the session's own time.
+
+The Calendar page lists the fixtures marked Yes from today on, as they stand when the page is opened. Its Category, Competition and Visitors columns are the card's three lines. An Other booking made on the grid is put on the calendar by a steward when booking it, or under "Edit text".
+
+To change a fixture, edit its row. To remove a fixture, delete its row.
+
+To add a completely new batch, put its rows in the empty sheet called New, then rename the sheet to the batch's name (right-click its tab, Rename) before uploading.
+
+A filled-in New sheet is refused at upload. Every download has a fresh empty one, so a workbook can be uploaded without it.
+
+To remove a whole batch, delete its sheet (right-click its tab, Delete). Its fixtures from today on are cancelled. The preview lists them first.
+
+To rename a batch, rename its sheet. The preview shows the old name removed and the new name added, on the same rinks. Ladder, Mixed Drive and Friendly Matches sheets keep their names: the upload refuses a renamed one, because an upload never cancels a pool event.
+
+Fixtures from today on are in the workbook. Past fixtures are not, and a batch whose fixtures are all past has no sheet.
+
+For the club's normal closed sessions, and the Christmas closedown, use section 6 CLOSED SESSION MAPS rather than the Closed workbook.
+
+
+2.3 What is in the preview
+--------------------------
+
+The preview has a part for each sheet that changed, headed with the sheet's name. The line at the top names the sheets that have not changed.
+
+Each part shows the changes in coloured sections:
+
+- Slots to add (green) — new fixtures.
+
+- Slots to cancel (red) — fixtures no longer in the sheet.
+
+- Slots to update (grey) — fixtures where the card text or the number of sessions changed.
+
+- A count of the fixtures left as they are.
+
+Warnings you may see:
+
+- Changed on the grid since the workbook was downloaded (amber). A steward moved, cancelled, reinstated or edited one of this batch's fixtures after you downloaded the workbook. Confirming puts it back as the workbook has it. Ask the steward which is right before confirming. If the steward's was right, click "Cancel", download a fresh workbook and make the change again in that.
+
+- Conflicts — cannot proceed (red). A fixture lands where something else already sits. "Confirm and apply" is not offered. Click "Cancel upload", change the workbook or make room on the grid, and upload again. A line ending "cannot be moved" gives the reason: the session is within 2 days, or the session has fewer free rinks than the workbook fills there.
+
+- Rinks to be reallocated (amber). A match, friendly match or other fixture lands on a rink held by a league, mixed drive or ladder game. Confirming moves those games to other rinks in the same session. No email is sent, and the booking record has no entry for the move.
+
+- An event with "the workbook has no rinks left for this event" (red, under Conflicts). The sheet has no rinks left for that mixed drive, friendly match or ladder in that session, or the sheet has been deleted. An upload does not cancel an event, whether or not anyone has signed up. Click "Cancel upload", cancel the event in Slot Management (its players are emailed), and upload the workbook again.
+
+- … moves from rinks … to rinks …. A ladder keeps its players and changes rinks.
+
+- Late finish. A fixture runs on past the last session of the day. The chief steward is emailed about new ones.
+
+- Anomalies (amber). Things to know about the sheet, for example a line of text that was too long and has been shortened, or a row with a past date, which is left as it was. The upload can go ahead.
+
+
+2.4 A workbook that is refused
+------------------------------
+
+A workbook with a problem is refused whole. The problems are listed, each with its sheet and row, and nothing is loaded. Correct the workbook and upload it again.
+
+The problems checked for:
+
+- a row with no date, or a date that is not a date
+
+- a session number the day does not have, or a fixture running past the end of the day
+
+- a rink column holding anything but 1, or a row with no rink booked
+
+- for Club Matches and Other, a row with no card text
+
+- a Start Time that is not a time, or On calendar holding anything but Yes or No
+
+- two rows anywhere in the workbook on the same rink at the same time
+
+- a filled-in New sheet, a sheet name Excel does not allow, or the name of a batch of another kind
+
+- a workbook downloaded before the last upload of the same kind
+
+
+2.5 The League CSV
+------------------
+
+League files have five columns and one row per match. The league system produces them in its MatchesCSV subfolder. The filename is the batch name.
+
+  1. Produce and check the new league fixtures in the league system.
+
+  2. Under "League upload (CSV)", upload each file from the MatchesCSV subfolder.
+
+  3. Review and confirm.
+
+The files carry no rink numbers. The system assigns league rinks at random for each date and time.
+
+To change a league batch, upload a new file with the same filename. To remove one, upload an empty file with the same filename.
+
+
+2.6 Existing batches
+--------------------
+
+The "Existing batches" tab lists every batch loaded, its kind, the number of fixtures in each, and when it was last uploaded.
+
+
+
+3. MEMBER ACCOUNTS — KEEPING THE MEMBERSHIP LIST CURRENT
+========================================================
+
+The booking system holds its own copy of the membership list. You bring it up to date by exporting the membership data from ClubV1 and uploading it. The system works out what has changed.
+
+Uploading shows a preview. Nothing is applied until you click "Confirm and apply".
+
+
+3.1 Upload, review, confirm
+---------------------------
+
+  1. Export the full membership data from ClubV1 — the standard export, named like Full_Data_29-06-2026.csv. Export the whole membership every time, and upload the file the same day under the name ClubV1 gives it.
+
+  2. Go to Member accounts, click the box and pick the file.
+
+  3. Click "Upload and review changes".
+
+  4. Check the preview (3.2).
+
+  5. Click "Confirm and apply", or "Cancel" to discard.
+
+  6. Answer "Would you like to print a report of the changes?" — "Yes, print the report" or "No print, just update". The preview is not kept afterwards, so this is where the paper copy is made.
+
+  7. If the next screen offers "Download the record", click it and keep the file (3.3).
+
+The Member accounts page then shows the file last applied and when: "Last updated from Full_Data_29-06-2026.csv on 29 Jun 2026 at 10:15".
+
+
+3.2 What is in the preview
+--------------------------
+
+- New members — people in the file who are not in the booking system yet. Confirming creates their record, and they can then activate their account and book.
+
+- Reactivations — people who were deactivated and are current again. Confirming restores their record. They must set a new password.
+
+- Name changes, Email address changes, Card number changes — confirming updates the record.
+
+- Deactivations (category changes) — members who have moved out of a bookable category: cancelled, deceased, on hold, social. Confirming removes their access and cancels any future bookings.
+
+- Steward accounts affected — a deactivation who is a current steward. Their bookings are listed.
+
+- Warnings — no card number. A current member with no card number in ClubV1. They can book on the website but cannot use the kiosk.
+
+- Anomalies — rows the system could not read, for example a blank Person ID. Those rows are skipped.
+
+- Members absent from this file — active members who are not in the file at all. The usual cause is an incomplete export. When more than 3 are absent and the file has other changes as well, "Confirm and apply" is not offered: click "Cancel" and upload a complete export. Check that each absent member is meant to leave, as members normally leave by becoming cancelled or deceased, not by being absent from the file. When they are meant to leave, and there are no more than 3 of them or absences are the only change, you may confirm, and those members are deactivated. The limit of 3 is max_absent_members in config/club_settings.toml.
+
+A FILE WITH A NEW MEMBERSHIP CATEGORY IS REFUSED. The message starts "Nothing was changed" and names each category and its row. Send that message to the IT person, with the club's decision on each new category: may its members book or not? Upload the same file again once IT has added it.
+
+A FILE WITH ITS COLUMNS IN A DIFFERENT ORDER IS REFUSED. The message starts "Nothing was changed". Export the file from ClubV1 again and upload that. If the same message comes back, send it to the IT person.
+
+A FILE THAT IS NOT A FRESH EXPORT IS REFUSED. The message starts "Nothing was changed" and gives the date in the file's name. Export the file from ClubV1 again and upload that, without renaming it.
+
+
+3.3 The deactivation record
+---------------------------
+
+After an upload that deactivated a member who had future bookings, the page offers "Download the record". It lists each such member and every booking that was cancelled for them. An upload whose deactivated members had no future bookings offers no record.
+
+- Download it, and keep it with your membership papers.
+
+- If a member is deactivated by mistake: correct them in ClubV1, upload again. Their future bookings are not restored by the upload: re-make the bookings from the booking record.
+
+
+3.4 How often
+-------------
+
+Upload a new export whenever the membership changes — new joiners, resignations, renewals, corrected details. Monthly is a sensible baseline.
+
+Do it straight away when a member who has just joined or renewed cannot log in.
+
+Some members have no email address in ClubV1. They book at the kiosk with their card number. A member who later gives an email address can activate on the website after the next upload.
+
+
+
+4. STEWARD MANAGEMENT
+=====================
+
+- Add steward — search for the member by name and add them. They use their normal log-in.
+
+- Deactivate — switch a steward's access off, for example for someone stepping down for the season. They stay on the list.
+
+- Reactivate — switch it back on.
+
+- Change PIN — set a steward's 6-digit PIN. The steward uses it to turn on steward privileges. Give each steward their PIN privately.
+
+Passwords are the member's own. Members and stewards set and reset them with "Forgotten your password?". The admin account's password is kept with the IT person.
+
+
+
+5. COMPETITION TYPES
+====================
+
+This is the list of competitions a member picks from when booking. Each entry sets three things:
+
+- Players — Singles, Pairs, Triples or Fours. This is the number of partners the member names.
+
+- Sessions — 1 or 2 sessions or Member chooses
+
+  - Member chooses — the member chooses 1 or 2 when booking. Use it where the length depends on the round.
+
+- Note — a short line shown to the member when they book. For example: Only book a double session after the quarter finals.
+
+The top of the page counts the competitions set to "Member chooses". Give each of those a note.
+
+
+5.1 Adding, changing and retiring
+---------------------------------
+
+- Add — for a new competition. Type the category (there is a drop-down of existing ones) and the format.
+
+- Edit — change the players, sessions or note. Bookings already made keep the rules they were made under.
+
+- Deactivate — retires a competition. Members no longer see it. Existing bookings are untouched. There is no delete.
+
+RENAMING. The category and format of a competition with a live booking are locked. To change the name, deactivate the old entry and add the new one.
+
+
+5.2 Changing a lot of them at once
+----------------------------------
+
+The IT person can load a whole revised list from a file.
+
+  1. Click "Download CSV" at the top of the Competition types page. The file holds the active competitions as they stand, with the date in its name.
+
+  2. Send that file to the IT person with the committee's changes.
+
+The IT person edits it as config/competition_types.csv and runs tools/sync_competition_types.py, which updates and adds and never deletes.
+
+
+
+6. CLOSED SESSION MAPS
+======================
+
+The club is not open for every session of every day, and the pattern changes with the season. You describe the normal week here.
+
+A map is a starting date and a pattern. The pattern is the days and sessions of a normal week the club is shut for. Those sessions show as Closed on the grid. Members cannot book them.
+
+A fixture, Friendly Match or Mixed Drive can be uploaded onto one of those sessions and automatically replaces Closed, no need to edit the Closed entries.
+
+
+6.1 The timeline
+----------------
+
+- A map applies from its starting date until the day before the next map.
+
+- The last map applies indefinitely.
+
+- To set up a shutdown create two maps — the shutdown pattern, then the normal pattern again afterwards.
+
+- A map with nothing ticked means every session is open from that date.
+
+- A map with a future starting date has no effect until that date. There is no limit to the number of future maps you can create.
+
+
+6.2 Adding a map
+----------------
+
+  1. Fill in the starting date. It must be today or later.
+
+  2. Give the map a name e.g. Standard Winter, Christmas shutdown.
+
+  3. Tick every session the club is normally closed for.
+
+  4. Save.
+
+It is possible to Copy an existing map to create a new map and then modify the ticks before saving.
+
+
+6.3 Changing a map
+------------------
+
+- A map that has not started yet can be edited or deleted.
+
+- A map whose date has arrived is fixed.
+
+
+6.4 When a change is refused
+----------------------------
+
+A change to a map may not close a session with a member's booking already in it. Batch uploaded fixtures do not prevent the closure: they stay on the grid, on their own rinks.
+
+- The change is refused.
+
+- The bookings which prevent the closure are listed with the member's name. Speak to those members, then make the change again.
+
+- Deleting a map hands its dates to the map before it. If that earlier map closes a booked session, the delete is refused, and the message names the map.
+
+
+6.5 Opening one normally closed session
+---------------------------------------
+
+To open a normally closed session on one date — for example a Friendly Match on a Sunday afternoon — open by batch upload or on the grid. Stewards can also open on the grid. 
+
+To open on the grid:
+
+  1. Tap any free rink in the session.
+
+  2. Choose "Open this session for booking", and confirm. Every rink in the session opens.
+
+To close it again, tap a free rink in it and choose "Return to normally closed". It will be refused, with the names, if a member has booked it in the meantime. A batch uploaded fixture in the session does not prevent it.
+
+The Closed session maps page lists the sessions opened this way, from today onwards.
+
+
+
+7. THINGS STEWARDS DO THAT YOU CAN DO TOO
+=========================================
+
+These are covered in the Steward's Guide:
+
+- Slot management — find bookings by date, type, member or status; cancel them; print a list.
+
+- Booking record — see every change, and put back a booking cancelled by mistake.
+
+- On the grid — book for a member, book as Other, close a rink, move or cancel a booking.
+
+- Print sheet — print the steward's sheet for the day shown on the grid (printing is not available at the kiosk).
+
+The admin has a "Lock" button, at the top of the Staff Panel. It can be used to lock the panel when you step away. The lock covers the whole site in that browser, the grid included. You will need your admin PIN to reopen it. After 5 wrong PINs you are logged out: log in again with the admin password. The IT person holds the admin PIN.
+
+The admin login is never kept on a device: "Keep me logged in" does nothing for it. After 20 minutes with the site closed or locked, log in again with the admin password.
+
+
+
+8. WHEN TO CALL THE IT PERSON
+=============================
+
+Your job is the data: fixtures, members, stewards. The IT person looks after the system itself. Call them when:
+
+- The site is down, slow, or showing error pages.
+
+- Emails are not arriving.
+
+- A member upload is refused for a new membership category (3.2).
+
+- You need a backup restored.
+
+- The kiosk at the club is not working.
+
+Keep this guide. Tell the IT person when the club changes its procedures or rules, or something unexpected happens.

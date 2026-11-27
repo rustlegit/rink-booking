@@ -1,0 +1,14 @@
+# Normalise line endings on commit so the editor a volunteer happens to use
+# (Obsidian, Ghostwriter, Notepad, …) can't pollute diffs with CRLF changes.
+# Text files are stored with LF in the repo; * text=auto lets git decide what
+# is text, and the explicit rules below cover the files people hand-edit.
+
+* text=auto
+
+# Documentation and config that volunteers/maintainers edit — always LF.
+*.md        text eol=lf
+*.toml      text eol=lf
+*.txt       text eol=lf
+
+# Windows-only helper stays CRLF so it runs correctly on the office PC.
+*.ps1       text eol=crlf
