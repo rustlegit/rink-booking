@@ -24,6 +24,8 @@ dev.toml
 *.db-journal
 *.db-wal
 *.db-shm
+# which backup db/prod-copy.db was downloaded from (tools/refresh_prod_copy.py)
+db/prod-copy.source
 
 # SD card images and their sidecars — multi-GB binaries from
 # tools/kiosk/sdcard-image.sh (or USBImager's .dd on Windows). Never commit one;

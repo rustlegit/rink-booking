@@ -16,35 +16,9 @@ The next three sections need no technical knowledge. Everything after "For the t
 - A club that takes it on looks after it itself, through a member working with an AI assistant. The assistant takes the place of a professional developer: it reads the system's files, explains them in plain English, and works out with that member what to do.
 - Palmerston's system was built this way, by a club member with Claude Code, and is looked after the same way.
 
-## What it means for your club
+## For a club committee
 
-### What it costs
-
-- **Running costs:** about £22 a month at Palmerston for the system itself — £12 for the email service that sends members their login codes and booking emails, and £10 for the hosting company that runs the website. The off-site backups are free at a club's volume.
-- **An AI assistant:** a Claude Pro plan, about £15 to £18 a month, for the member who looks after the system.
-- **In all:** about £40 a month.
-- **The kiosk:** about £750 to £1,000, once. Palmerston's cost £741: a touch screen, a small Raspberry Pi computer behind it, a desk pole, and cables.
-- **A web address:** a club with its own website can use a subdomain, as Palmerston uses `booking.palmerston-bowls.club`. A club without one buys a domain, usually £10 to £20 a year.
-- **Already assumed:** a Windows PC at the club and ordinary internet and wi-fi.
-
-### Whether you need the kiosk
-
-The system works without it. At Palmerston, one active member in five does all their booking at the kiosk, and the kiosk is used many times a day just to look at the day's bookings. A club without a booking point in the clubhouse needs another way for those members to book, such as a volunteer at a desk.
-
-### Who it needs
-
-- **One person to set it up and look after it, working with an AI assistant**, comfortable with a computer and willing to follow instructions carefully. They do not need to be a programmer. The next section helps them decide.
-- **A second person able to take over**, so the club is not dependent on one member.
-- **Someone to run it day to day:** loading the fixtures each season and the members list from the club's membership records, and appointing stewards. This is done in the web browser and needs no technical skill.
-- **Stewards**, who can book for members and print the daily sheet.
-
-### What it holds about members
-
-Members' names, email addresses, membership numbers and their bookings, on the hosting company's servers. Passwords and PINs are stored encrypted, not as written. It takes no payments.
-
-### Is it right for your club?
-
-Section 2A of `docs/requirements-document.md` describes what the system does and which of Palmerston's ways of running bookings are built into it. Most of those are settings a club can change. A few are built into the program itself, and section 2A says which.
+The system costs about £40 a month to run, including the AI assistant, and a kiosk in the clubhouse is optional at about £750 to £1,000 once. [`docs/committee-overview.txt`](docs/committee-overview.txt) is written for a committee deciding whether to look into it: what members see, what it costs, who it needs, what it holds about members, and how Palmerston changed over from its old system. It can be printed or emailed as it is.
 
 ## Could you look after it?
 
@@ -150,6 +124,7 @@ python setup_production.py
 
 ## Documents included
 
+- `docs/committee-overview.txt` — for a club committee deciding whether to look into the system.
 - `docs/requirements-document.md` — every behaviour, and section 2A for a club deciding whether to use it.
 - `docs/admin-guide.txt` and `docs/stewards-guide.txt` — Palmerston's guides for its admin and its stewards.
 - `docs/booking-emails.txt` — the emails members get, and when they go.
