@@ -1,39 +1,34 @@
 # Rink booking for an indoor bowls club
 
-A web booking system for an indoor bowls club. Members see which rinks are free and book them from a phone, tablet or computer at home, or from a touch-screen kiosk at the club. Stewards book for others and print a daily sheet, and admin loads the club's fixtures in batches.
+A web booking system for an indoor bowls club. It was built for Palmerston Indoor Bowls Club and has run for the whole membership since August 2026. Members see which rinks are free and book them from a phone, tablet or computer at home, or from a touch-screen kiosk at the club. Stewards book for others and print a daily sheet, and admin loads the club's fixtures in batches.
 
-It was built for Palmerston Indoor Bowls Club, where it has run for the whole membership since August 2026. It is free for any club to use, under the GNU General Public License.
+It was built by one of the club's members using an AI coding assistant. Another club could adopt it the same way, without professional support, given the right circumstances, which this document and the committee overview set out. That is why it is offered free here for any club to use, under the GNU General Public License.
 
-## About this page
+**For a club committee reader:**  Start with [`docs/committee-overview.txt`](docs/committee-overview.txt) instead of this document. It covers what members see, what it costs, who it needs and how Palmerston changed over, and it can be printed or emailed.
 
-This is a GitHub repository: the place where the system's files are kept and shared. You do not need a GitHub account to read this description. The list of files and folders above this text is the system itself, and the files ending `.md` and `.txt` are documents you can open and read in the browser.
+**This document is for the member who would set the system up and look after it.** You do not need to be a programmer. You do not need a GitHub account to read it, either: GitHub is where the system's files are kept and shared, the list of files and folders above this text is the system itself, and the files ending `.md` and `.txt` are documents you can open in the browser.
 
-The next three sections need no technical knowledge. Everything after "For the technical reader" is detail for the person who sets the system up, and for their AI assistant.
-
-## No outside support: an AI assistant instead
+## No outside support
 
 - There is no company behind this system and no paid support. Palmerston does not offer help to other clubs. A question can be raised as an issue on this page, but no reply is promised.
-- A club that takes it on looks after it itself, through a member working with an AI assistant. The assistant takes the place of a professional developer: it reads the system's files, explains them in plain English, and works out with that member what to do.
-- Palmerston's system was built this way, by a club member with Claude Code, and is looked after the same way.
-
-## For a club committee
-
-The system costs about £40 a month to run, including the AI assistant, and a kiosk in the clubhouse is optional at about £750 to £1,000 once. [`docs/committee-overview.txt`](docs/committee-overview.txt) is written for a committee deciding whether to look into it: what members see, what it costs, who it needs, what it holds about members, and how Palmerston changed over from its old system. It can be printed or emailed as it is.
+- You look after it with an AI assistant in place of a professional developer. It reads the system's files, explains them in plain English, and works out with you what to do.
+- Palmerston's system is looked after the same way.
 
 ## Could you look after it?
 
 ### What the work is
 
-- **Setting it up:** creating accounts with a hosting company, an email service and a backup store; filling in a settings file; pasting commands that the AI assistant gives you into a window on the hosting company's website. This is done once.
+- **Setting it up, once:** creating accounts with a hosting company, an email service and a backup store; filling in a settings file; pasting commands that the AI assistant gives you into a window on the hosting company's website.
 - **Looking after it:** a check each month that the backups are working, and updates to the software it uses a few times a year, each a short session with the AI assistant.
+- **A second member able to take over**, so the club does not depend on you alone. Day-to-day running, such as the fixtures, the members list and the stewards, is a separate club administrator's job, not yours.
 
-### Doing it with an AI assistant
+### The AI assistant
 
-The AI assistant is what makes this possible for someone who is not a programmer. The system was built with Claude Code, Anthropic's AI assistant for working with software, and its documents are written to be worked through with it. Claude Code runs on Windows or Mac and needs a paid Claude plan; Pro, about £15 to £18 a month, is easily enough: the whole system was built on it, which is far more work than looking after it. You describe what you want in plain English, it reads the system's files, explains what it is doing and asks before it changes anything. Other AI assistants may cope as well, but Claude Code is the one this system has used.
+The system was built with Claude Code, Anthropic's AI assistant for working with software, and its documents are written to be worked through with it. Claude Code runs on Windows or Mac and needs a paid Claude plan; Pro is easily enough, since the whole system was built on it. You describe what you want in plain English, it reads the system's files, explains what it is doing and asks before it changes anything. Other AI assistants may cope as well, but Claude Code is the one this system has used.
 
 ### Trying it first
 
-The best test of whether you can look after the system is to get a trial copy running on your own computer with the AI assistant's help. It costs nothing beyond the Claude plan, touches nothing outside your computer, sends no email and can be deleted afterwards. The real setup is the same kind of work.
+The best test of whether you can look after the system is to get a trial copy running on your own computer with the AI assistant's help. It touches nothing outside your computer, sends no email and can be deleted afterwards. The real setup is the same kind of work.
 
 To start, install Claude Code, open it in an empty folder, and type:
 
@@ -41,9 +36,13 @@ To start, install Claude Code, open it in an empty folder, and type:
 
 When it is running, the trial copy has made-up members and bookings, and a page that logs you straight in as a member, a steward or the admin, so you can try every part of it.
 
-## For the technical reader
+### Whether it fits your club
 
-The sections from here on are the detail, written for someone used to text files in a Mac or Windows and typing on a command line, using an AI assistant for detailed guidance. You don't need to know computer code i.e. Python, Javascript, etc. and you can ask the AI assistant to explain in plain English what any of the detail below is.
+The system follows Palmerston's way of running bookings. Section 2A of [`docs/requirements-document.md`](docs/requirements-document.md) lists each of Palmerston's practices and says which are settings a club can change. Try the trial copy with that section beside you.
+
+## The detail
+
+The rest of this document is the detail you and the AI assistant work through. It assumes you can edit a text file and paste a command into a window. It does not assume you can read program code: ask the assistant to explain any part of it in plain English.
 
 ## What it runs on
 
@@ -69,7 +68,7 @@ Credentials go in `config/secrets.toml`, made from `config/secrets.toml.template
 
 ## Trying it on your own computer
 
-These steps give a local copy with demo members and bookings, sending no email. They are written for Linux or macOS. On Windows the commands differ slightly and the AI assistant adapts them. 
+These steps give a local copy with demo members and bookings, sending no email. They are written for Linux or macOS. On Windows the commands differ slightly and the AI assistant adapts them.
 
 To install, from the project folder paste:
 
@@ -138,7 +137,7 @@ This repository is a copy. The system is developed in a private repository, and 
 - **Issues are welcome:** a bug report, a question, or a suggestion.
 - **Pull requests are welcome too, but they are not merged here.** A change that is accepted is applied to the private repository by hand, checked against Palmerston's live system, and appears here in the next snapshot. The pull request is then closed with a note saying so, and the snapshot's commit credits you as a co-author.
 - Not every change will be taken. The test is whether it suits Palmerston's live system and whether it can be looked after for the long term. A change that differs between clubs is best made as a setting.
-- Changes you make for your own club need not come back here at all but they are very welcome when they do.
+- Changes you make for your own club need not come back here at all, but they are very welcome when they do.
 
 ## Licence
 
