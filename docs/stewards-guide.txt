@@ -247,9 +247,9 @@ Privileges ON → "Staff panel" → "Booking record".
 
   2. Click the red slot number — the booking's full details open. Red means cancelled (blue ones are still live and just take you to the grid).
 
-  3. "Reinstate on grid", then pick any free rink, session and date. It needn't be the original one (which may by now have been booked by someone else).
+  3. "Reinstate on grid", then pick any free rink, session and date. It needn't be the original one (which may by now have been booked by someone else). A double session needs a rink free for both sessions. In the last session of the day it comes back as a late finish.
 
-Everyone affected is emailed. A competition booking comes back confirmed. When the member still has provisional dates for the same competition, it comes back provisional with them, with no confirmation deadline. When that group already holds the most dates allowed, the reinstate is refused: cancel one of its dates first. Ladders, mixed drives and friendly matches can't be reinstated — the admin has to re-make them instead.
+Everyone affected is emailed. A competition booking comes back confirmed. When the member has another date for the same competition still to come, it comes back provisional, grouped with that date, with no confirmation deadline. A confirmed date turns provisional too, and the member is emailed to confirm one. When that group already holds the most dates allowed, the reinstate is refused: cancel one of its dates first. Ladders, mixed drives and friendly matches can't be reinstated — the admin puts them back from the workbook instead.
 
 Ignore "Download CSV" - it saves the list as a spreadsheet which the admin might use.
 

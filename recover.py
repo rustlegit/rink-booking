@@ -1018,9 +1018,14 @@ def cmd_list(screen, args):
         screen.say(f"  The newest is {core.human_age(files[0]['age_hours'])}, "
                    "so the nightly task is running.")
     screen.say()
-    screen.say("The club's program code is backed up in the same bucket, and is")
-    screen.say("listed the same way:")
-    screen.command(f"{core.self_command()} list {core.CODE_ARCHIVE_PREFIX}")
+    if prefix == core.CODE_ARCHIVE_PREFIX:
+        screen.say("The club's database backups are in the same bucket, and are")
+        screen.say("listed the same way:")
+        screen.command(f"{core.self_command()} list {core.DB_BACKUP_PREFIX}")
+    else:
+        screen.say("The club's program code is backed up in the same bucket, and is")
+        screen.say("listed the same way:")
+        screen.command(f"{core.self_command()} list {core.CODE_ARCHIVE_PREFIX}")
     return 0
 
 

@@ -12,8 +12,8 @@ AN AI ASSISTANT IN PLACE OF A SUPPLIER
 This is the first thing to weigh, before anything else in this overview.
 
 - There is no company behind the system and no paid support. Palmerston does not offer help to other clubs.
-- A club that takes it on looks after it itself. A member of the club works with an AI assistant, which reads the system's own documents and guides them through each task: setting it up, the monthly backup check, updating the software it uses, and putting it right after a fault.
-- The member does not need to be a programmer. Palmerston's recovery procedure was rehearsed separately by three different members who are not programmers, working from the documents with an AI assistant, and plans to continue annual rehearsals.
+- A club that takes it on must look after it itself. A member of the club works with an AI assistant. The AI reads the system's own documents and guides the member through each task: setting it up, the monthly backup check, updating the software it uses, and putting it right after a fault.
+- The member does not need to be a programmer. Palmerston's recovery procedure was rehearsed separately by three different members who are not programmers, working from the documents with an AI assistant, and Palmerston plans to continue annual rehearsals.
 - The committee's question is whether it is content to rely on its own members and an AI assistant, with no supplier to call.
 
 
@@ -23,7 +23,7 @@ WHAT IT IS
 - A website where members see which rinks are free and book them, from a phone, tablet or computer at home, or from a touch-screen kiosk in the clubhouse.
 - Stewards print a sheet of today's bookings. They can book for members and adjust bookings.
 - There is a single administrator account with its own interface to manage the system.
-- It can also list the club's upcoming matches on the club's own website using the live match bookings. The club's web page needs one line added, and the administrator marks which fixtures appear.
+- It can also produce a list of the club's upcoming matches on the club's own website using the live match bookings. The administrator marks which fixtures appear. The club's web page needs only a one-line instruction added, which links it to the booking system.
 - It handles rink bookings only. It is not a membership system, it does not draw up leagues or run competitions, and it takes no payments.
 - It is free for any club to use, under the GNU General Public License.
 
@@ -32,10 +32,10 @@ WHAT MEMBERS SEE
 ----------------
 
 - Each member sets up their account once, on the website, with their email address and membership number, then sets a password. Only a member whose details the administrator has loaded from the club's membership records can get an account.
-- The member goes to the website, which opens to today's bookings. They can change the day and book a free rink in a few taps. They can add partners and opponents chosen by name from the system. They book roll-ups or competitions subject to club rules specified by editable files.
+- The member goes to the website, which opens to today's bookings. They can change the day and book a free rink in a few taps. They can add club partners and opponents chosen by name from the system. They book roll-ups or competitions subject to club rules specified by editable files.
 - Everyone named on a booking gets an email: the booker, the partners and the opponents.
 - The member can see a list of every booking they are involved in.
-- A member without an email address books at the touch screen kiosk in the club with their membership number alone.
+- A member without an email address can book at the touch screen kiosk in the club with their membership number alone.
 - Members have no written guide. The website has its own Help and FAQ pages.
 
 
@@ -49,16 +49,18 @@ WHAT STEWARDS AND THE ADMINISTRATOR DO
 WHAT IT COSTS
 -------------
 
-- Running costs: (from Palmerston's experience) about £22 a month for the system itself: £12 is the email service that sends members their codes and booking emails, and £10 is the hosting company that runs the website. The off-site backups are free at a club's volume.
-- An AI assistant: a Claude Pro plan, about £15 to £18 a month, for the member who looks after the system.
-- In all: about £40 a month.
-- The in-club touch screen kiosk: to purchase about £750 to £1,000. Palmerston's cost £741. Palmerston chose a standard screen rather than a premium one.
-- A web address: a club with its own website can use part of its existing address, as Palmerston uses booking.palmerston-bowls.club. A club without one can buy an address, usually £10 to £20 a year.
-- Already assumed: a Windows PC at the club for administration, and ordinary internet and wi-fi.
+- Running costs, from Palmerston's experience: about £40 a month.
+  - £12 for the email service that sends members their codes and booking emails
+  - £10 for the hosting company that runs the website
+  - £15 to £18 for an AI assistant (a Claude Pro plan) for the member who looks after the system
+- The off-site backups are free at a club's volume.
+- A web address, if needed: £10 to £20 a year. A club with its own website can instead use part of its existing address, as Palmerston uses booking.palmerston-bowls.club.
+- Purchase of an in-club touch screen kiosk: about £750 to £1,000. Palmerston's cost £741. Palmerston chose a standard screen rather than a premium one.
+- Already assumed: a Windows PC at the club with a standard browser, and ordinary internet and wi-fi.
 
 
-WHETHER YOU NEED THE KIOSK
---------------------------
+WHETHER YOU NEED THE TOUCH SCREEN KIOSK
+---------------------------------------
 
 The system works without it. These are Palmerston's figures for the two months from 24 September to 22 November 2026.
 
@@ -67,16 +69,17 @@ The system works without it. These are Palmerston's figures for the two months f
 - About one new booking in five was made at the kiosk (177 of 914), and about one join of a game in four (50 of 219).
 - The kiosk was signed in to 1,023 times against about 270 bookings made there. Most visits are just to look at the bookings which does not need signing in - this activity was not counted.
 
-A club without a booking point in the clubhouse needs another way for members who cannot use their own device to book, such as a volunteer at a desk at set times.
+A club without a booking point in the clubhouse needs another way for members who cannot use their own device to book, such as a volunteer at a desk using a club computer or tablet at set times.
 
 Palmerston chose a fixed kiosk because:
 
+- it is member facing - members book for themselves, no volunteers or staff needed
 - the screen is fixed to a pole on a desk and cannot be carried off
 - it shows the booking page and nothing else, with no keyboard or mouse: members use the touch screen and an on-screen keyboard
 - it forgets the member after a short time without use, ready for the next one
-- it restarts itself every night and picks up any update to the system on its own
+- a steward can use it to book for members on the phone and adjust bookings without needing access to a PC
 
-A tablet can show the booking page, but it can be removed. A club PC can show it too, but it is used with a keyboard and mouse and has the rest of the PC around it. Either one serves as a stop-gap until a kiosk is in place.
+A tablet can show the booking page, but is vulnerable to misplacement or theft. A club PC can work, but is not as user friendly and has access to other software and data. Either one can serve as a stop-gap until a kiosk is in place.
 
 
 WHO IT NEEDS
@@ -84,44 +87,49 @@ WHO IT NEEDS
 
 - One member to set it up and look after it, working with an AI assistant. They must be comfortable with a computer and follow instructions carefully. They do not need to be a programmer.
 - A second member able to take over, so the club does not depend on one person.
-- Someone to run it day to day as the administrator: the fixtures upload and management, the members list, and the authorisation of stewards.
+- Someone to run it day to day as the administrator: the fixtures upload and management, the members list, and the authorisation of stewards. This is done in a web browser, on the club PC or from home.
 - Stewards, who book for members and print the daily sheet.
 
 Ongoing technical management is a check each month that the backups are working, and a few short sessions a year to update the software it uses, each with the AI assistant.
 
 
-WHAT IT HOLDS ABOUT MEMBERS
----------------------------
+WHAT DATA IT HOLDS ABOUT MEMBERS
+--------------------------------
 
 - Members' names, email addresses, membership numbers and their bookings.
 - These are kept on the hosting company's servers, with a nightly copy at the backup company. The email service handles members' email addresses to send them their emails.
-- Passwords and PINs are stored encrypted, not as written.
+- Passwords and PINs are stored encrypted.
 - It takes no payments and holds no bank details.
 
 
 HOW PALMERSTON CHANGED OVER
 ---------------------------
 
-Palmerston had booked on an Excel system before. The change took about seven weeks from the first members trying it to the old system being retired.
+Palmerston had booked on paper sheets printed from an Excel system, which held the club leagues, mixed drives and matches and a few individual entries. The change took about seven weeks from the first members trying it to the old system being retired.
 
-- Saturday 11 July: five or six members tried it out together, and their comments were worked through.
-- Wednesday 5 August: the stewards were trained in two small groups of three or four, on a practice copy at the club, with tablets standing in for the kiosk. Stewards who serve only in the winter were trained with the winter intake.
-- Friday 7 August: the Excel system stopped taking new bookings. The bookings made on paper in the meantime were typed into the new system before it opened.
+- Saturday 11 July: five or six members tried it out together, and their comments were fed back to update the design.
+- Wednesday 5 August: the stewards were trained in two small groups of three or four, on a practice copy of the system at the club, with tablets standing in for the kiosk. Stewards who serve only in the winter were trained later with the winter intake.
+- Friday 7 August: the bookings already written on the paper sheets were entered into the new system.
 - Monday 10 August: the whole membership started using it (Summer bowlers). A printed getting-started sheet was available.
 - The first week: a volunteer stood at the kiosk every day from 11am to 12 noon. At other times the steward on duty helped a member.
-- The Excel system was kept running alongside until 30 August.
-- The winter intake joined in September and were inducted the same way.
+- The Excel system's paper sheets were used alongside until 30 August.
+- The winter intake joined in September, after paper booking had stopped, and were inducted the same way.
 - The practice copy of the system used to train stewards was made available to members but very few members used it, preferring to try it out themselves or be shown how to book at the kiosk.
 - Reaction from members was very favourable with many positive comments and no complaints - most found it fairly intuitive.
 - Setting up an account was the step where some members needed help.
+- Members help other members at the kiosk.
 
 
 IS IT RIGHT FOR YOUR CLUB?
 --------------------------
 
-The system follows Palmerston's way of running bookings: fixed 2 hour sessions rather than booking by the hour, leagues and mixed drive rinks can be changed to accommodate competition bookers' preference, roll-ups that other members can join without asking, and limits on how far ahead members can book. Most of these are settings a club can change. A few are built into the program itself.
+The system follows Palmerston's way of running bookings: fixed 2 hour sessions rather than booking by the hour; league and mixed drive bookings can be moved to another rink, but not cancelled, to accommodate competition bookers' preference; other members can join roll-ups without asking; and limits on how far ahead members can book depend on booking type. Most of these are settings a club can change. A few are built into the program itself.
 
 Section 2A of docs/requirements-document.md lists each of Palmerston's practices and says which are settings. It is the place to judge the fit.
+
+The system was built by an experienced club member working with an AI assistant. He knows the club's practices and is comfortable with computers. He explained in plain English what was needed, the AI turned that into the requirements document, and the AI wrote the program. The member did not need to write any program code.
+
+A club that wants the system to work differently can make changes the same way. That takes more time and commitment than running the system as it stands.
 
 
 THE NEXT STEP

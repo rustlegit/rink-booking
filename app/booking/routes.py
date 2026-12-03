@@ -23,7 +23,7 @@ from app.booking.group import group_after_slot_departure
 from app import hours as hours_mod
 from app import rollup_budget
 from app.models import db, CompetitionType, Member, Rink, Slot, SlotGroup, SlotOpponent, SlotPartner
-from app.utils import get_today, resolve_booking_horizon, get_rink_capacity, SESSION_KIOSK_MEMBER_ID, session_started
+from app.utils import get_today, resolve_booking_horizon, get_rink_capacity, SESSION_KIOSK_MEMBER_ID, session_started, club_clock
 from app.closed_week import is_session_closed, horizon_last_date, booking_opens_date
 from app.booking.late_finish import LATE_FINISH, is_late_finish
 from app.email import (
@@ -387,17 +387,15 @@ def _booking_cutoff_minutes():
 
 def _is_past_session(slot_date, session_time):
     """True if this session is in the past or within the booking cutoff window."""
-    today = get_today()
+    today, now_mins = club_clock()
     if slot_date < today:
         return True
     if slot_date > today:
         return False
     # Same day — check wall-clock cutoff (not affected by fake_today)
     cutoff = _booking_cutoff_minutes()
-    now = datetime.now()
     session_h, session_m = divmod(session_time, 100)
     session_mins = session_h * 60 + session_m
-    now_mins = now.hour * 60 + now.minute
     return now_mins >= session_mins - cutoff
 
 
@@ -410,9 +408,8 @@ def _still_to_come():
     cancelled because another date was confirmed.
     """
     from sqlalchemy import or_, and_
-    today = get_today()
-    now = datetime.now()
-    first_open = now.hour * 60 + now.minute + _booking_cutoff_minutes()
+    today, now_mins = club_clock()
+    first_open = now_mins + _booking_cutoff_minutes()
     h, m = divmod(first_open, 60)
     # session_time is HHMM: in the same order as minutes, since m < 60.
     return or_(Slot.date > today, and_(Slot.date == today, Slot.session_time > h * 100 + m))

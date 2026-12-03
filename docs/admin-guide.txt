@@ -111,6 +111,8 @@ The Calendar page lists the fixtures marked Yes from today on, as they stand whe
 
 To change a fixture, edit its row. To remove a fixture, delete its row.
 
+To put back a Ladder, Mixed Drive or Friendly Matches rink that a steward cancelled, put 1 in that rink's column on the fixture's row. These rinks are not reinstated from the booking record.
+
 To add a completely new batch, put its rows in the empty sheet called New, then rename the sheet to the batch's name (right-click its tab, Rename) before uploading.
 
 A filled-in New sheet is refused at upload. Every download has a fresh empty one, so a workbook can be uploaded without it.

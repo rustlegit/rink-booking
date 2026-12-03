@@ -1080,12 +1080,15 @@ def send_slot_moved_notification(recipient, slot, old_rink_number, old_session_t
     send_email(recipient.email, f"Booking moved — {_slot_summary(slot)}", body)
 
 
-def send_slot_reinstated(recipient, slot, reinstated_by_name, reinstated_by_role, role_label, reinstated_by_email=None):
+def send_slot_reinstated(recipient, slot, reinstated_by_name, reinstated_by_role, role_label,
+                         reinstated_by_email=None, made_provisional=()):
     """Notify a participant (booker, partner, or opponent) that a cancelled booking
     has been reinstated by staff, possibly at a new rink/session/date.
 
     role_label — short descriptor: "your booking", "a booking you are a partner in",
     or "a competition booking that named you as an opponent".
+    made_provisional — the booker's confirmed bookings for the same competition
+    that the reinstate turned provisional (booker's email only).
     """
     if not recipient.email:
         return
@@ -1095,6 +1098,15 @@ def send_slot_reinstated(recipient, slot, reinstated_by_name, reinstated_by_role
         "This booking is provisional.\n\n"
         if slot.status == "provisional" else ""
     )
+    if made_provisional:
+        lines = "\n".join("  " + _slot_summary(s) for s in _in_date_order(made_provisional))
+        provisional_note += (
+            "Your confirmed booking for this competition is now provisional too, "
+            "as the dates are alternatives for one match:\n\n"
+            if len(made_provisional) == 1 else
+            "Your confirmed bookings for this competition are now provisional too, "
+            "as the dates are alternatives for one match:\n\n"
+        ) + lines + "\n\nConfirm the date the match will be played.\n\n"
     body = (
         f"Hello {recipient.name},\n\n"
         f"{_staff_actor(reinstated_by_name, reinstated_by_role)} has reinstated {role_label}:\n\n"

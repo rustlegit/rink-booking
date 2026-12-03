@@ -110,11 +110,13 @@ auth_code_cooldown_minutes = 15
 # rotation ACROSS members, which the per-member counter cannot see, plus a
 # ceiling on absurd volume.
 #
-# COME BACK DOWN LATER IN THE SEASON. This number is sized for the activation
-# rush, not for the steady state. Once the winter intake has been through and
-# activations at the club are occasional again, a number nearer the old one is
-# the right shape; nothing but this line has to change.
-auth_code_max_failures_per_ip = 200
+# DOWN FROM 200 TO 50 ON 1 DEC 2026, the winter intake being through: about one
+# or two codes entered a day since October, almost none of them at the club. The
+# most failures from one address in 15 minutes was 21, on 5 Nov, all within two
+# seconds and none with a member identified. 50 is 25 members fumbling twice.
+# Raise it before another group activation at the club; nothing but this line
+# has to change.
+auth_code_max_failures_per_ip = 50
 
 # --- Resend cooldown -------------------------------------------------------
 # The two throttles above cover GUESSING. This one covers REQUESTING: without
@@ -183,9 +185,9 @@ admin_unlock_max_failures = 5
 #   "refuse" — answer 403.
 # Any other value stops the app at startup.
 # A request with neither header is let through: some clients send none.
-# Started on "log" (Nov 2026) to see whether any genuine use trips it before
-# refusing.
-foreign_origin_posts = "log"
+# On "log" from Nov 2026, when no genuine use tripped it; on "refuse" from
+# 1 Dec 2026.
+foreign_origin_posts = "refuse"
 
 [kiosk]
 # Seconds of inactivity before an incomplete kiosk booking is abandoned.

@@ -2040,7 +2040,7 @@
                               <a href="{{ url_for('main.index') }}?slot_id={{ r.slot_id }}&date={{ audit_active_slot_dates[r.slot_id].isoformat() }}"
                                  style="color:#0389cf; text-decoration:none;">#{{ r.slot_id }}</a>
                             {% else %}
-                              <span style="color:#bbb;" title="Slot no longer exists">#{{ r.slot_id }}</span>
+                              <span style="color:#bbb;" title="Removed after the retention period">#{{ r.slot_id }}</span>
                             {% endif %}
                           {% endif %}
                         </td>
@@ -2250,13 +2250,15 @@
         var html = '<table style="border-collapse:collapse;width:100%;font-size:14px;margin-bottom:16px;">' + rows + '</table>';
 
         if (d.is_pool) {
-          html += '<p class="text-muted mb-0" style="font-size:13px;">Pool booking — cannot be reinstated from here.</p>';
+          html += '<hr style="margin:0 0 14px;">'
+            + '<p style="font-size:13px;color:#555;margin:0;">' + _esc(d.booking_type) + ' rinks can\'t be reinstated. '
+            + 'The admin puts it back: download a fresh workbook, put 1 in this rink\'s column on the fixture\'s row, and upload it.</p>';
         } else {
           var reinstateUrl = '/?date=' + d.date + '&reinstate_slot_id=' + d.slot_id + '&return_url=' + encodeURIComponent('/staff?section=audit');
           html += '<hr style="margin:0 0 14px;">'
             + '<p style="font-size:13px;font-weight:600;margin:0 0 8px;">Reinstate this slot</p>'
             + '<p style="font-size:13px;color:#555;margin:0 0 12px;">Use the grid to pick any free rink, session, and date. '
-            + (d.booking_type === 'competition' ? 'Competition slots are reinstated as provisional and matched to any existing provisional group. ' : '')
+            + (d.booking_type_key === 'competition' ? 'A competition booking comes back confirmed, unless the member has another date for the same competition still to come: then it comes back provisional, grouped with that date, and a confirmed date turns provisional too. ' : '')
             + 'A success banner will confirm the outcome.</p>'
             + '<a href="' + reinstateUrl + '" class="btn btn-success btn-sm">Reinstate on grid &rarr;</a>';
         }

@@ -92,18 +92,27 @@ def now_local() -> datetime:
     return datetime.now(ZoneInfo(_local_tz_name()))
 
 
-def session_started(slot_date, session_time) -> bool:
-    """Has this session started, by the club's clock?
+def club_clock() -> tuple[date, int]:
+    """The club's date, and the minutes since its midnight.
 
-    The date is get_today()'s, so fake_today is honoured; the time of day is the
-    club's wall clock, as the server runs on UTC.
+    Both come from one reading of the club's wall clock. get_today() is the
+    server's date, which is UTC: in summer, between midnight and 1am, it is
+    still yesterday, and its date must not be paired with the club's time.
+    fake_today replaces the date and leaves the time of day real.
     """
-    today = get_today()
+    now = now_local()
+    fake = current_app.config["APP_CONFIG"].get("FAKE_TODAY", "")
+    today = date.fromisoformat(fake) if fake else now.date()
+    return today, now.hour * 60 + now.minute
+
+
+def session_started(slot_date, session_time) -> bool:
+    """Has this session started, by the club's clock?"""
+    today, now_mins = club_clock()
     if slot_date != today:
         return slot_date < today
-    now = now_local()
     h, m = divmod(session_time, 100)
-    return now.hour * 60 + now.minute >= h * 60 + m
+    return now_mins >= h * 60 + m
 
 
 def _local_tz_name() -> str:

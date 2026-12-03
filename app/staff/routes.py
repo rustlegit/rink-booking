@@ -4284,20 +4284,17 @@ def audit():
 
     slot_ids = list({r.slot_id for r in rows if r.slot_id})
     audit_active_slot_dates  = {}   # {slot_id: date} for active slots — grid link
-    audit_cancelled_slot_ids = set()  # slot_ids for cancelled non-pool slots — modal
+    # slot_ids for cancelled slots — modal. A pool event's rink opens it too: the
+    # modal says it is re-made by the admin, in place of the Reinstate button.
+    audit_cancelled_slot_ids = set()
 
     if slot_ids:
-        pool_type_keys = {
-            k for k, v in current_app.config["APP_CONFIG"]["BOOKING_TYPES"].items()
-            if v.get("pool_booking")
-        }
         for s in (Slot.query
                   .filter(Slot.id.in_(slot_ids))
-                  .with_entities(Slot.id, Slot.date, Slot.cancelled_at,
-                                 Slot.booking_type_key, Slot.batch_id)):
+                  .with_entities(Slot.id, Slot.date, Slot.cancelled_at)):
             if s.cancelled_at is None:
                 audit_active_slot_dates[s.id] = s.date
-            elif not (s.booking_type_key in pool_type_keys and s.batch_id is not None):
+            else:
                 audit_cancelled_slot_ids.add(s.id)
 
     return render_template(
@@ -4438,6 +4435,7 @@ def slot_detail(slot_id):
         "session_label":        _format_session_time(slot.session_time),
         "rink_number":          slot.rink.number if slot.rink else None,
         "booking_type":         slot.booking_type_display_name or slot.booking_type_key,
+        "booking_type_key":     slot.booking_type_key,
         "member_name":          slot.member.name if slot.member else None,
         "line1":                slot.line1,
         "line2":                slot.line2,
@@ -4459,7 +4457,7 @@ def slot_detail(slot_id):
 def slots_reinstate():
     """Reinstate a cancelled slot, moving it to a chosen date/session/rink."""
     from app.main.routes import _get_session_times, _format_session_time
-    from app.booking.routes import _match_provisional_group, _session_clash
+    from app.booking.routes import _match_provisional_group, _session_clash, _still_to_come
 
     data            = request.get_json() or {}
     slot_id         = data.get("slot_id")
@@ -4528,95 +4526,86 @@ def slots_reinstate():
     if conflict:
         return jsonify({"ok": False, "error": f"Rink {target_rink.number} is already booked for that session."})
 
-    # Double-session: attempt to reinstate continuation too
-    continuation = None
-    cont_warning = None
-    new_is_double = slot.is_double_session
-    if slot.is_double_session:
-        cont = Slot.query.filter_by(
-            primary_slot_id=slot.id, is_double_continuation=True
-        ).first()
-        if cont:
-            session_times = _get_session_times(target_date)
-            try:
-                idx = session_times.index(target_session)
-                if idx + 1 < len(session_times):
-                    next_session = session_times[idx + 1]
-                    if Slot.query.filter(
-                        Slot.date == target_date,
-                        Slot.session_time == next_session,
-                        Slot.rink_id == target_rink_id,
-                        Slot.cancelled_at.is_(None),
-                    ).first():
-                        cont_warning = "Second session slot is taken — reinstated as single session."
-                        new_is_double = False
-                    else:
-                        continuation = cont
-                        continuation.date         = target_date
-                        continuation.session_time = next_session
-                        continuation.rink_id      = target_rink_id
-                else:
-                    cont_warning = "Selected session is the last of the day — reinstated as single session."
-                    new_is_double = False
-            except ValueError:
-                cont_warning = "Could not determine session order — reinstated as single session."
-                new_is_double = False
-        else:
-            cont_warning = "Original second session slot no longer exists — reinstated as single session."
-            new_is_double = False
-
-    # The late-finish rule, as the grid move applies it: a double (or a late
-    # finish) landing in the day's last session is a late finish; a late
-    # finish landing anywhere else is not one any more.
+    # A double, or a late finish, comes back as two sessions' play or not at
+    # all: never cut to a single. Its competition may require two sessions,
+    # and it is grouped only with bookings of the same length. As the grid
+    # move does: in the day's last session it is a late finish, in an earlier
+    # one a double, its second session on the same rink in the next session.
     from app.booking.late_finish import LATE_FINISH
     day_sessions = _get_session_times(target_date)
     target_is_last = not day_sessions or target_session == day_sessions[-1]
     lf_allowed = (current_app.config["APP_CONFIG"]["SETTINGS"]
                   .get("late_finish", {}).get("late_finish_allowed", True))
     was_double = bool(slot.is_double_session) or slot.late_finish_approval is not None
-    new_late = None
-    if was_double and target_is_last and lf_allowed:
+    continuation     = None   # the booking's own second-session row, brought back
+    new_cont_session = None   # the session its second half goes to
+    cont_warning     = None
+    new_late         = None
+    new_is_double    = False
+    if was_double and target_is_last:
+        if not lf_allowed:
+            return jsonify({"ok": False, "error": (
+                "This is a double session, and that is the last session of the day. "
+                "Choose an earlier session.")})
         new_late = LATE_FINISH
-        new_is_double = False
-        continuation = None
-        cont_warning = "Reinstated as a late finish: it is the last session of the day."
-    elif slot.late_finish_approval is not None and not target_is_last:
-        cont_warning = "Reinstated as a single session: a late finish belongs in the last session."
+        if slot.is_double_session:
+            cont_warning = "Reinstated as a late finish: it is the last session of the day."
+    elif was_double:
+        new_cont_session = day_sessions[day_sessions.index(target_session) + 1]
+        if Slot.query.filter(
+            Slot.date == target_date,
+            Slot.session_time == new_cont_session,
+            Slot.rink_id == target_rink_id,
+            Slot.cancelled_at.is_(None),
+        ).first():
+            return jsonify({"ok": False, "error": (
+                f"This is a double session, and Rink {target_rink.number} is booked in the "
+                f"following session. Choose a rink free for both sessions.")})
+        new_is_double = True
+        continuation = Slot.query.filter_by(
+            primary_slot_id=slot.id, is_double_continuation=True
+        ).first()
+        if slot.late_finish_approval is not None:
+            cont_warning = "Reinstated as a double session: a late finish is two sessions' play."
 
     # Session clash checks for member and all active partners
     if slot.member_id:
         clash_sessions = [target_session]
-        if continuation:
-            clash_sessions.append(continuation.session_time)
+        if new_cont_session:
+            clash_sessions.append(new_cont_session)
         _comp_exc = (
             (slot.competition_category, slot.competition_format)
             if slot.booking_type_key == "competition"
             and slot.competition_category and slot.competition_format
             else None
         )
+        # The booker's confirmed booking for the same competition is no clash:
+        # it turns provisional and joins this one (below), as in create().
+        _comp_booker = slot.member_id if _comp_exc else None
         member_name = slot.member.name if slot.member else "The member"
         for sess in clash_sessions:
-            if _session_clash(slot.member_id, target_date, sess, allow_same_competition=_comp_exc, new_start=target_session):
+            if _session_clash(slot.member_id, target_date, sess, allow_same_competition=_comp_exc, same_comp_booker_id=_comp_booker, new_start=target_session):
                 return jsonify({"ok": False, "error": f"{member_name} is already booked in the {_format_session_time(sess)} session."})
         for p in slot.partners:
             if p.member_id and p.withdrawn_at is None:
                 for sess in clash_sessions:
-                    if _session_clash(p.member_id, target_date, sess, allow_same_competition=_comp_exc, new_start=target_session):
+                    if _session_clash(p.member_id, target_date, sess, allow_same_competition=_comp_exc, same_comp_booker_id=_comp_booker, new_start=target_session):
                         return jsonify({"ok": False, "error": f"Partner {p.member.name} is already booked in the {_format_session_time(sess)} session."})
         for o in slot.opponents:
             if o.member_id and o.removed_at is None:
                 for sess in clash_sessions:
-                    if _session_clash(o.member_id, target_date, sess, allow_same_competition=_comp_exc, new_start=target_session):
+                    if _session_clash(o.member_id, target_date, sess, allow_same_competition=_comp_exc, same_comp_booker_id=_comp_booker, new_start=target_session):
                         return jsonify({"ok": False, "error": f"Opponent {o.member.name} is already booked in the {_format_session_time(sess)} session."})
 
-    # A competition booking comes back confirmed, unless the member still has
-    # provisional dates for the same competition: then it joins them, as a staff
-    # booking for the member would. The member's confirmed bookings are left as
-    # they are — staff are undoing a cancellation, not making a new choice.
-    # (Slot still marked cancelled, so the match does not find it.)
+    # A competition booking comes back confirmed, unless the member has another
+    # date still to come for the same competition. Then they are alternatives
+    # for one match, as in create(): the reinstated booking joins the member's
+    # provisional dates, and any confirmed date turns provisional and joins too.
+    # (Slot still marked cancelled, so neither query finds it.)
     today = get_today()
     new_status       = "confirmed"
     group_action     = None
+    existing_confirmed = []
     if (slot.booking_type_key == "competition"
             and slot.member_id
             and slot.competition_category
@@ -4629,12 +4618,46 @@ def slots_reinstate():
             return jsonify({"ok": False, "error": (
                 f"{member_name}'s provisional group for {slot.competition_category} — "
                 f"{slot.competition_format} is full. Cancel one of its dates first.")})
+        existing_confirmed = Slot.query.filter(
+            Slot.member_id == slot.member_id,
+            Slot.competition_category == slot.competition_category,
+            Slot.competition_format == slot.competition_format,
+            Slot.status == "confirmed",
+            Slot.cancelled_at.is_(None),
+            _still_to_come(),
+            Slot.is_double_continuation == False,
+        ).all()
         if group:
             group_action = ("attach", group)
             new_status = "provisional"
         elif lone_slot:
             group_action = ("create", lone_slot)
             new_status = "provisional"
+        elif existing_confirmed:
+            group_action = ("create", None)
+            new_status = "provisional"
+
+        # Every booking in a group has the same number of sessions (create()).
+        if new_status == "provisional":
+            from app.booking.late_finish import is_late_finish
+            new_double = bool(new_is_double) or new_late is not None
+            refs = list(existing_confirmed)
+            if group:
+                refs += Slot.query.filter(
+                    Slot.slot_group_id == group.id,
+                    Slot.cancelled_at.is_(None),
+                    Slot.is_double_continuation == False,
+                    _still_to_come(),
+                ).all()
+            elif lone_slot:
+                refs.append(lone_slot)
+            for ref in refs:
+                if (bool(ref.is_double_session) or is_late_finish(ref.late_finish_approval)) != new_double:
+                    kind = "double-session" if new_double else "single-session"
+                    return jsonify({"ok": False, "error": (
+                        f"This booking would be reinstated as {kind}, but the member's other "
+                        f"bookings for this competition are not. All the dates of one match "
+                        f"must have the same number of sessions.")})
 
     reinstated_from = format_slot_position(
         slot.date, slot.session_time, slot.rink.number if slot.rink else "?")
@@ -4658,16 +4681,50 @@ def slots_reinstate():
         new_grp = SlotGroup(status="open", expires_at=None, created_by=slot.member_id)
         db.session.add(new_grp)
         db.session.flush()
-        lone.slot_group_id = new_grp.id
+        if lone:
+            lone.slot_group_id = new_grp.id
         slot.slot_group_id = new_grp.id
 
     if continuation:
         continuation.cancelled_at = None
         continuation.status       = new_status
+        continuation.date         = target_date
+        continuation.session_time = new_cont_session
+        continuation.rink_id      = target_rink_id
+    elif new_cont_session:
+        # The booking's own type snapshot, not booking_types.toml: an existing
+        # booking keeps the rules it was made under.
+        snap = {c.name: getattr(slot, c.name) for c in Slot.__table__.columns
+                if c.name.startswith("booking_type_")}
+        db.session.add(Slot(
+            rink_id=target_rink_id,
+            session_time=new_cont_session,
+            date=target_date,
+            member_id=slot.member_id,
+            created_by_role=slot.created_by_role,
+            created_at=datetime.now(timezone.utc),
+            status=new_status,
+            is_double_continuation=True,
+            primary_slot_id=slot.id,
+            batch_id=slot.batch_id,
+            **snap,
+        ))
 
     am_id, a_role = _staff_audit_actor()
     write_audit("reinstate", slot.id, am_id, a_role, subject_member_id=slot.member_id,
                 detail="Reinstated from " + reinstated_from)
+
+    # The member's confirmed dates for the competition turn provisional and
+    # join the group, each recorded against its own slot.
+    for ec in existing_confirmed:
+        ec.status = "provisional"
+        ec.slot_group_id = slot.slot_group_id
+        ec_cont = (Slot.query.filter_by(primary_slot_id=ec.id)
+                   .filter(Slot.cancelled_at.is_(None)).first())
+        if ec_cont:
+            ec_cont.status = "provisional"
+        write_audit("edit", ec.id, am_id, a_role, subject_member_id=ec.member_id,
+                    detail="Made provisional: grouped with reinstated #" + str(slot.id))
     db.session.commit()
 
     # Notify the booker and any active partners/opponents that the booking is back.
@@ -4678,7 +4735,8 @@ def slots_reinstate():
     staff_name, staff_role, _ = _staff_identity()
     staff_email = _actor_email()
     if slot.member:
-        send_slot_reinstated(slot.member, slot, staff_name, staff_role, "your booking", staff_email)
+        send_slot_reinstated(slot.member, slot, staff_name, staff_role, "your booking", staff_email,
+                             made_provisional=existing_confirmed)
     for sp in slot.partners:
         if sp.member and sp.withdrawn_at is None:
             send_slot_reinstated(sp.member, slot, staff_name, staff_role,
@@ -4701,5 +4759,9 @@ def slots_reinstate():
         resp["warning"] = cont_warning
     if new_status == "provisional":
         resp["status_note"] = ("Reinstated as provisional, with the member's other "
-                               "provisional dates for this competition.")
+                               "dates for this competition."
+                               + (" Their confirmed date is now provisional too."
+                                  if len(existing_confirmed) == 1 else
+                                  f" Their {len(existing_confirmed)} confirmed dates are now provisional too."
+                                  if existing_confirmed else ""))
     return jsonify(resp)
