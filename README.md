@@ -80,7 +80,55 @@ The system was built with Claude Code, Anthropic's AI assistant for working with
 
 The best test of whether you can look after the system is to get a trial copy running on your own computer with the AI assistant's help. It touches nothing outside your computer, sends no email and can be deleted afterwards. The real setup is the same kind of work.
 
-To start, install Claude Code, open it in an empty folder, and type:
+This document assumes you work with Claude Code as your AI assistant. To begin you need a Claude Pro plan, or a higher one, from [claude.ai](https://claude.ai).
+
+#### Installing Claude Code
+
+On Windows, open PowerShell from the Start menu. To install Claude Code, paste:
+
+```
+irm https://claude.ai/install.ps1 | iex
+```
+
+On a Mac, open Terminal, which is in Applications, then Utilities. To install Claude Code, paste:
+
+```
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+When it has finished, close the window and open a new one.
+
+#### Starting it in a project folder
+
+To make an empty project folder called `rink-booking` in your Documents folder and move into it, paste on Windows:
+
+```
+mkdir $HOME\Documents\rink-booking; cd $HOME\Documents\rink-booking
+```
+
+or on a Mac:
+
+```
+mkdir ~/Documents/rink-booking && cd ~/Documents/rink-booking
+```
+
+To start Claude Code, type:
+
+```
+claude
+```
+
+The first time, it opens your web browser to sign in to your Claude account.
+
+#### Talking to Claude
+
+- You type questions and instructions in plain English, and Claude answers in plain English.
+- Ask it to explain anything you do not understand. You are not expected to understand the technical parts of this document.
+- Claude asks before it changes anything on your computer, and you answer in the same window.
+
+#### Your first instruction
+
+Type or paste this into the window. It is your first instruction to Claude. On a Mac, change "Windows" to "a Mac".
 
 > Download github.com/rustlegit/rink-booking into this folder, read its README.md, and set up the trial copy described in "Trying it on your own computer", explaining each step as you go. I use Windows and I am not a programmer.
 
