@@ -4,7 +4,7 @@ A web booking system for an indoor bowls club. It was built for Palmerston Indoo
 
 It was built by one of the club's members using an AI coding assistant. Another club could adopt it the same way, without professional support, given the right circumstances, which this document and the committee overview set out. That is why it is offered free here for any club to use, under the GNU General Public License.
 
-**For a club committee reader:**  Start with [`docs/committee-overview.txt`](docs/committee-overview.txt) instead of this document. It covers what members see, what it costs, who it needs and how Palmerston changed over, and it can be printed or emailed.
+**For a club committee reader:**  Look at the pictures under [What it looks like](#what-it-looks-like) just below, then read [`docs/committee-overview.txt`](docs/committee-overview.txt) instead of the rest of this document. It covers what members see, what it costs, who it needs and how Palmerston changed over, and it can be printed or emailed.
 
 **This document is for the member who would set the system up and look after it.** You do not need to be a programmer. You do not need a GitHub account to read it, either: GitHub is where the system's files are kept and shared, the list of files and folders above this text is the system itself, and the files ending `.md` and `.txt` are documents you can open in the browser.
 
@@ -26,13 +26,13 @@ Joining a roll-up that another member has booked.
 
 ![Joining a roll-up](docs/screenshots/joining-a-roll-up.png)
 
-Every booking the member is in, with the partners and opponents.
+Every booking the member is involved in, with the partners and opponents.
 
 ![The member's list of bookings](docs/screenshots/my-bookings.png)
 
 ### On a phone
 
-On a phone the sessions scroll sideways under the rink numbers.
+On a phone the grid scrolls both ways, with the rink numbers kept on the left and the sessions along the top.
 
 <p>
 <img src="docs/screenshots/phone-grid.png" alt="The booking grid on a phone" width="32%">
