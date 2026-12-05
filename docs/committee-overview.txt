@@ -37,6 +37,7 @@ WHAT MEMBERS SEE
 - The member can see a list of every booking they are involved in.
 - A member without an email address can book at the touch screen kiosk in the club with their membership number alone.
 - Members have no written guide. The website has its own Help and FAQ pages.
+- Pictures of the screens, on a computer, a phone and the kiosk, are under "What it looks like" on the system's GitHub page.
 
 
 WHAT STEWARDS AND THE ADMINISTRATOR DO

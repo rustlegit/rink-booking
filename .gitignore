@@ -285,3 +285,8 @@ __marimo__/
 
 # Member-deactivation records — members' names and bookings; pruned by the daily task.
 db/deactivation-reports/
+
+# The review file tools/make_screenshot_db.py writes beside its copy: it lists real surnames
+db/*.review.txt
+# Its renames file holds real names too
+db/screenshot-renames.txt

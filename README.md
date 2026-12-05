@@ -8,6 +8,56 @@ It was built by one of the club's members using an AI coding assistant. Another 
 
 **This document is for the member who would set the system up and look after it.** You do not need to be a programmer. You do not need a GitHub account to read it, either: GitHub is where the system's files are kept and shared, the list of files and folders above this text is the system itself, and the files ending `.md` and `.txt` are documents you can open in the browser.
 
+## What it looks like
+
+These pictures are of a copy of Palmerston's system in which every member, club and team has an invented name.
+
+### On a computer
+
+One day's bookings: the rinks down the side, the sessions across the top, a colour for each kind of booking. A member taps a free rink to book it.
+
+![The booking grid for one day](docs/screenshots/grid.png)
+
+Booking a competition. The member chooses the competition, then the other players by name.
+
+![Booking a competition](docs/screenshots/booking-a-competition.png)
+
+Joining a roll-up that another member has booked.
+
+![Joining a roll-up](docs/screenshots/joining-a-roll-up.png)
+
+Every booking the member is in, with the partners and opponents.
+
+![The member's list of bookings](docs/screenshots/my-bookings.png)
+
+### On a phone
+
+On a phone the sessions scroll sideways under the rink numbers.
+
+<p>
+<img src="docs/screenshots/phone-grid.png" alt="The booking grid on a phone" width="32%">
+<img src="docs/screenshots/phone-my-bookings.png" alt="The member's list of bookings on a phone" width="32%">
+<img src="docs/screenshots/phone-booking-a-competition.png" alt="Booking a competition on a phone" width="32%">
+</p>
+
+### At the club's kiosk
+
+At the club, members book at a touch screen, signing in with their membership card number. The kiosk has its own on-screen keyboard, and two members can join a roll-up together.
+
+![Two members joining a roll-up at the kiosk](docs/screenshots/kiosk-joining.png)
+
+![The kiosk's on-screen keyboard](docs/screenshots/kiosk-keyboard.png)
+
+### For stewards and the administrator
+
+The staff panel. Here the administrator loads the club's fixtures from spreadsheet workbooks.
+
+![The staff panel](docs/screenshots/staff-panel.png)
+
+The daily sheet a steward prints for each day: who is on each rink in each session, with rows at the foot for each session's takings.
+
+![The steward's daily sheet](docs/screenshots/daily-sheet.png)
+
 ## No outside support
 
 - There is no company behind this system and no paid support. Palmerston does not offer help to other clubs. A question can be raised as an issue on this page, but no reply is promised.
